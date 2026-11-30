@@ -61,4 +61,18 @@ final class LocalAdminTest extends TestCase
         $this->post('/?page=admin', ['action'=>'delete','id'=>1])->assertForbidden();
         $this->get('/?page=official')->assertOk()->assertSee('SEDANG DALAM PENGEMBANGAN');
     }
+
+    public function test_csrf_is_required_for_admin_posts_but_not_public_tracking(): void
+    {
+        // Laravel bypasses CSRF while the application environment is testing.
+        $this->app['env'] = 'local';
+        $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(419);
+        $this->assertContains(\App\Http\Middleware\PreventForgery::class, $this->app['router']->getMiddlewareGroups()['web']);
+        $this->post('/?api=health', [])->assertStatus(419);
+        $this->postJson('/?api=track&page=admin', ['eventType' => 'invalid'])->assertStatus(400);
+        $this->postJson('/api/track.php', ['eventType' => 'invalid'])->assertStatus(400);
+        $this->withSession(['_token' => 'test-csrf-token'])
+            ->post('/?page=admin', ['action' => 'delete', '_token' => 'test-csrf-token'])
+            ->assertForbidden();
+    }
 }
