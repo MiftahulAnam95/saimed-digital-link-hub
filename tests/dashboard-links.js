@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const script = fs.readFileSync(__dirname + '/../assets/js/dashboard-links.js', 'utf8');
+const script = fs.readFileSync(__dirname + '/../public/assets/js/dashboard-links.js', 'utf8');
 
 function fixture(native) {
   const events = {};

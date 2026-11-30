@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../includes/dashboard-chart.php';
+require __DIR__ . '/../app/Support/dashboard-chart.php';
 
 function expect_chart(bool $condition, string $message): void
 {
