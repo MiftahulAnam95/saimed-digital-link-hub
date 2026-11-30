@@ -1,8 +1,8 @@
 <?php
 
 declare(strict_types=1);
-require __DIR__ . '/../app.php';
-require __DIR__ . '/../includes/dashboard-data.php';
+
+require __DIR__ . '/../app/Support/dashboard-data.php';
 function expect_data(bool $ok, string $message): void { if (!$ok) throw new RuntimeException($message); }
 $now = strtotime('2026-01-31 12:30:00 UTC');
 $p = dashboard_period('7', $now);

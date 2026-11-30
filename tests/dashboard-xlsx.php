@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../includes/dashboard-data.php';
-require __DIR__ . '/../includes/dashboard-xlsx.php';
+require __DIR__ . '/../app/Support/dashboard-data.php';
+require __DIR__ . '/../app/Support/dashboard-xlsx.php';
 function expect_xlsx(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 class XlsxFakeResult {
     private int $index = 0;

@@ -17,10 +17,10 @@ function html(body, empty = '') {
 function windowFor(markup, libraries = true) {
   const dom = new JSDOM(markup, { runScripts: 'outside-only', url: 'http://localhost/' });
   if (libraries) {
-    dom.window.eval(read('assets/vendor/jquery/jquery.min.js'));
-    dom.window.eval(read('assets/vendor/datatables/dataTables.min.js'));
+    dom.window.eval(read('public/assets/vendor/jquery/jquery.min.js'));
+    dom.window.eval(read('public/assets/vendor/datatables/dataTables.min.js'));
   }
-  dom.window.eval(read('assets/js/dashboard-activity.js'));
+  dom.window.eval(read('public/assets/js/dashboard-activity.js'));
   return dom;
 }
 const dom = windowFor(html(rows));

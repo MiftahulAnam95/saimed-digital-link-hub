@@ -28,9 +28,9 @@ async function main() {
   window.Swal = { fire: options => { alerts.push(options); return Promise.resolve({ isConfirmed: confirm }); } };
   let submitted = 0;
   window.HTMLFormElement.prototype.submit = function () { submitted++; };
-  window.eval(read('assets/vendor/jquery/jquery.min.js'));
-  window.eval(read('assets/vendor/datatables/dataTables.min.js'));
-  window.eval(read('assets/js/dashboard-links.js'));
+  window.eval(read('public/assets/vendor/jquery/jquery.min.js'));
+  window.eval(read('public/assets/vendor/datatables/dataTables.min.js'));
+  window.eval(read('public/assets/js/dashboard-links.js'));
   const document = window.document;
   const $ = window.jQuery;
   assert.equal(alerts[0].icon, 'error');
@@ -85,7 +85,7 @@ async function main() {
   dom.window.close();
   // Tanpa pustaka pihak ketiga, tabel dasar dan pesan tetap tersedia.
   const fallback = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
-  fallback.window.eval(read('assets/js/dashboard-links.js'));
+  fallback.window.eval(read('public/assets/js/dashboard-links.js'));
   assert.equal(fallback.window.document.getElementById('dashboard-notice').hidden, false);
   assert.equal(fallback.window.document.querySelectorAll('#links-table tbody tr').length, 15);
   fallback.window.document.querySelector('.edit-link-trigger').click();
@@ -99,14 +99,14 @@ async function main() {
   successNotice.textContent = 'Tersimpan';
   let successAlert;
   success.window.Swal = { fire: options => { successAlert = options; return Promise.resolve({}); } };
-  success.window.eval(read('assets/js/dashboard-links.js'));
+  success.window.eval(read('public/assets/js/dashboard-links.js'));
   assert.equal(successAlert.icon, 'success');
   assert.equal(successAlert.text, 'Tersimpan');
   assert.equal(successNotice.hidden, true);
   success.window.close();
   // Isi Urutan di tengah; judul dan tombol Aksi tetap rata kiri.
   const alignment = new JSDOM('<style></style><div class="dashboard"><table class="dataTable links-table"><thead><tr><th><div class="dt-column-header">Nama</div></th><th>URL</th><th class="dt-type-numeric"><div class="dt-column-header">Urutan</div></th><th>Status</th><th>Unggulan</th><th><div class="dt-column-header">Aksi</div></th></tr></thead><tbody><tr><td>Nama</td><td>URL</td><td class="dt-type-numeric">1</td><td>Aktif</td><td>Tidak</td><td><div class="link-row-actions">Tombol</div></td></tr></tbody></table></div>');
-  alignment.window.document.querySelector('style').textContent = ['assets/css/style.css', 'assets/vendor/datatables/dataTables.dataTables.min.css', 'assets/css/admin.css'].map(read).join('\n');
+  alignment.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/vendor/datatables/dataTables.dataTables.min.css', 'public/assets/css/admin.css'].map(read).join('\n');
   const headers = alignment.window.document.querySelectorAll('th');
   const computed = element => alignment.window.getComputedStyle(element);
   assert.equal(computed(headers[2]).textAlign, 'left');
@@ -122,7 +122,7 @@ async function main() {
   alignment.window.close();
   // Tampilan header dan baris kedua DataTables sama; status dan aksi memakai warna isi.
   const appearance = new JSDOM('<style></style><div class="dashboard"><table class="dataTable display links-table"><thead><tr><th>Nama</th></tr></thead><tbody><tr><td><span class="link-status is-active">Aktif</span><span class="link-status is-inactive">Nonaktif</span><div class="link-row-actions"><button class="button edit-link-trigger">Edit</button><button class="button danger">Hapus</button></div></td></tr></tbody></table><table class="dataTable display activity-table"><thead><tr><th>Waktu</th></tr></thead><tbody><tr><td>Waktu</td></tr></tbody></table></div>');
-  appearance.window.document.querySelector('style').textContent = ['assets/css/style.css', 'assets/vendor/datatables/dataTables.dataTables.min.css', 'assets/css/admin.css'].map(read).join('\n');
+  appearance.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/vendor/datatables/dataTables.dataTables.min.css', 'public/assets/css/admin.css'].map(read).join('\n');
   const style = selector => appearance.window.getComputedStyle(appearance.window.document.querySelector(selector));
   for (const property of ['backgroundColor', 'color', 'fontSize', 'fontWeight', 'padding']) {
     assert.equal(style('.links-table th')[property], style('.activity-table th')[property], `Header harus sama: ${property}`);
