@@ -1,10 +1,10 @@
-# SAIMED Digital Link Hub — Laravel 13
+# SAIMED Digital Link Hub — Laravel 12
 
-Aplikasi SAIMED dalam satu proyek Laravel 13: halaman publik, dashboard dengan login admin lokal, pengelolaan tautan dan logo, analytics, DataTables, dan ekspor CSV/XLSX. SSO **tidak aktif** pada versi ini. Database aplikasi menggunakan **MySQLi**, bukan PDO/Eloquent. Skema `links` dan `analytics_events` tetap kompatibel dengan versi sebelumnya.
+Aplikasi SAIMED dalam satu proyek Laravel 12: halaman publik, dashboard dengan login admin lokal, pengelolaan tautan dan logo, analytics, DataTables, dan ekspor CSV/XLSX. SSO **tidak aktif** pada versi ini. Database aplikasi menggunakan **MySQLi**, bukan PDO/Eloquent. Skema `links` dan `analytics_events` tetap kompatibel dengan versi sebelumnya.
 
 ## Kebutuhan
 
-- PHP **8.3 atau lebih baru**, Composer 2, ekstensi yang diwajibkan Laravel (termasuk OpenSSL, mbstring, XML, tokenizer, ctype, fileinfo) dan **mysqli dengan mysqlnd**. Ekspor Excel memerlukan `zip`.
+- PHP **8.2 atau lebih baru**, Composer 2, ekstensi yang diwajibkan Laravel (termasuk OpenSSL, mbstring, XML, tokenizer, ctype, fileinfo) dan **mysqli dengan mysqlnd**. Ekspor Excel memerlukan `zip`.
 - MySQL/MariaDB dengan database `test_link_saimed` atau nama yang dikonfigurasi. Node.js hanya untuk pengujian JavaScript, bukan untuk menyajikan aplikasi.
 - Web server harus menjadikan folder **`public/` sebagai document root**, bukan root repository. Folder `.env`, `config/`, `storage/`, `vendor/` dan source lain tidak boleh diakses dari web. Di Apache, izinkan `.htaccess` dan `mod_rewrite`. Jangan memasang atau menyalin isi `public` secara terpisah dari aplikasi.
 - `storage/` dan `bootstrap/cache/` harus dapat ditulis proses PHP. Untuk produksi gunakan HTTPS dan `APP_DEBUG=false`.
@@ -16,6 +16,14 @@ Aplikasi SAIMED dalam satu proyek Laravel 13: halaman publik, dashboard dengan l
 3. Untuk database **baru dan kosong**, buat dan pilih database di phpMyAdmin lalu impor `schema.sql`. Aplikasi menggunakan MySQLi sehingga jangan gunakan migrasi Laravel berbasis PDO sebagai pengganti skema tersebut.
 4. Buat konfigurasi admin seperti bagian berikut, lalu jalankan `php artisan serve`. Buka `http://127.0.0.1:8000/?page=admin`. Di XAMPP, jika aplikasi diletakkan di `htdocs/saimed`, dapat juga membuka `http://localhost/saimed/public/?page=admin`; untuk produksi tetap arahkan document root ke `public/`.
 
+### Windows dan XAMPP PHP 8.2
+
+Pastikan perintah `php -v` menampilkan PHP 8.2 atau lebih baru dan `composer --version` tersedia. Mulai MySQL di XAMPP. Dari Command Prompt di folder proyek jalankan `composer install`, kemudian ikuti konfigurasi `.env`, database, dan admin di atas sebelum `php artisan serve`. Apabila ada beberapa versi PHP, `where php` menunjukkan urutan executable yang ditemukan.
+
+Tidak ada `composer.lock` yang disertakan saat ini, sehingga `composer install` akan menyelesaikan versi dependensi dan membuat lock baru; dibutuhkan koneksi ke Packagist. Jika sebelumnya pernah memasang dependensi Laravel 13, gunakan checkout bersih untuk versi Laravel 12 ini dan pasang ulang dependensinya; jangan menyalin folder `vendor` lama. Simpan cadangan `.env`, konfigurasi admin, database dan logo sebelum mengganti proyek, dan jangan buat ulang `APP_KEY` pada instalasi yang ingin dipertahankan.
+
+Untuk keamanan, lebih baik simpan proyek di luar `htdocs` ketika memakai `php artisan serve`. Jika tetap di dalam `htdocs`, pastikan Apache tidak mengekspos root proyek (termasuk `.env` dan konfigurasi); mengunjungi folder `public` saja tidak otomatis mengamankan root proyek.
+
 ## Membuat login admin lokal
 
 Tidak ada password bawaan. Jalankan `php tools/generate-admin-hash.php` dari folder proyek. Ketik password kuat baru, **16–72 byte**; input akan terlihat. Salin `config/admin-local.example.php` menjadi `config/admin-local.php`, lalu isi username dan tempel hasil hash di antara tanda kutip tunggal sebagai `password_hash`. Jangan masukkan password asli dalam file. File `admin-local.php` diabaikan Git dan harus disimpan privat. File konfigurasi admin yang sudah digunakan pada paket login lokal sebelumnya bisa disalin secara aman ke lokasi ini.
@@ -24,7 +32,7 @@ Admin memakai sesi Laravel, CSRF, rotasi ID sesi, batas tidak aktif 30 menit, da
 
 ## cPanel dan pemindahan dari versi lama
 
-1. Siapkan staging terpisah, **backup database serta folder logo `config/uploads/` versi lama**. Jangan menimpa instalasi aktif sebelum staging berhasil. Pilih PHP 8.3+ dan aktifkan ekstensi yang diperlukan di cPanel.
+1. Siapkan staging terpisah, **backup database serta folder logo `config/uploads/` versi lama**. Jangan menimpa instalasi aktif sebelum staging berhasil. Pilih PHP 8.2+ dan aktifkan ekstensi yang diperlukan di cPanel.
 2. Upload proyek tanpa `.env`, konfigurasi admin, atau vendor lokal. Jalankan `composer install --no-dev --optimize-autoloader` di server atau siapkan dependency sesuai PHP server pada lingkungan build tepercaya. Salin `.env.example` ke `.env`, isi database cPanel (termasuk prefix) dan jalankan `php artisan key:generate`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` HTTPS, dan `SESSION_SECURE_COOKIE=true`. Jangan bagikan APP_KEY.
 3. Arahkan domain/subdomain staging ke folder proyek `public/`; jangan arahkan ke root proyek. Upload `config/admin-local.php` secara aman dan pastikan root proyek serta `storage/` tidak dapat diakses HTTP. Pastikan PHP dapat menulis `storage/` dan `bootstrap/cache/`; jangan gunakan izin 777.
 4. Jika memakai database lama, **jangan impor ulang `schema.sql`**. Periksa skema, termasuk `analytics_events.ip_address`; bila kolom belum ada, setelah backup pilih database lalu jalankan `migrations/001_analytics_ip_address.sql`. Salin isi folder logo lama ke `storage/app/private/uploads/`; file logo harus tetap privat dan disajikan melalui aplikasi.
