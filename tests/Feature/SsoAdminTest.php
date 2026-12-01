@@ -74,13 +74,39 @@ final class SsoAdminTest extends TestCase
             ->push(['success' => false, 'redirect_url' => $base.'/error/403.php?url=encoded'])
             ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=%0D%0AInjected']);
         Http::fake(['*' => $responses]);
-        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJson(['status' => 'invalid', 'redirect' => $base.'/logout.php?url=encoded%2Bvalue%3D&id=7']);
-        $this->withSession(['sso_token' => 'valid-format', 'sso_last' => time()])->get('/?page=admin')->assertRedirect($base.'/error/403.php');
+        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJson(['status' => 'invalid'])->assertJsonMissingPath('redirect');
+        $this->withSession(['sso_token' => 'valid-format', 'sso_last' => time()])->get('/?page=admin')->assertRedirect(route('sso.bridge'));
         $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertForbidden()->assertJson(['status' => 'denied', 'redirect' => $base.'/error/401.php']);
-        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJson(['status' => 'invalid', 'redirect' => $base.'/logout.php?url=encoded']);
+        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertForbidden()->assertJson(['status' => 'blocked'])->assertJsonMissingPath('redirect');
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJsonMissingPath('redirect');
         }
+    }
+
+    public function test_replaced_sso_session_is_revalidated_without_logging_out_the_new_session(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::sequence()
+            ->push(['success' => false, 'redirect_url' => $base.'/error/403.php'])
+            ->push(['success' => true, 'data' => ['id_user' => 5, 'nama_user' => 'Admin Baru', 'nama_role' => 'Super Admin']])
+            ->push(['success' => true, 'data' => ['id_user' => 5, 'nama_user' => 'Admin Baru', 'nama_role' => 'Super Admin']])]);
+        $this->withSession(['sso_token' => 'revoked.jwt', 'sso_last' => time()])
+            ->get('/?page=admin')->assertRedirect(route('sso.bridge'))->assertSessionMissing('sso_token');
+        $this->postJson('/auth/sso', ['token' => 'fresh.jwt'])->assertOk()->assertJson(['status' => 'ok']);
+        $this->get('/?page=admin')->assertOk()->assertSee('Admin Baru');
+        Http::assertSentCount(3);
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer revoked.jwt'));
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer fresh.jwt'));
+    }
+
+    public function test_stale_logout_response_never_logs_out_current_sso_session(): void
+    {
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => 'http://sso.example.test/test-sso/logout.php?url=encoded'], 200)]);
+        $this->withSession(['sso_token' => 'revoked.jwt', 'sso_last' => time()])
+            ->get('/?page=admin')->assertRedirect(route('sso.bridge'))->assertSessionMissing('sso_token');
+        $this->postJson('/auth/sso', ['token' => 'revoked.jwt'])->assertUnauthorized()->assertJsonMissingPath('redirect');
+        $this->withSession(['sso_token' => 'revoked.jwt', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'delete', 'id' => 123])->assertUnauthorized()->assertSessionMissing('sso_token');
     }
 
     public function test_unavailable_sso_and_expired_session_fail_closed(): void

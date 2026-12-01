@@ -31,7 +31,7 @@ final class SsoController extends Controller
         $result = $sso->validateToken($token);
         if ($result['status'] !== 'ok') {
             $request->session()->forget(['sso_token', 'sso_last']);
-            $code = match ($result['status']) { 'forbidden', 'denied' => 403, 'invalid' => 401, default => 503 };
+            $code = match ($result['status']) { 'forbidden', 'denied', 'blocked' => 403, 'invalid' => 401, default => 503 };
             $payload = ['status' => $result['status']];
             if (isset($result['redirect'])) $payload['redirect'] = $result['redirect'];
             return response()->json($payload, $code)->header('Cache-Control', 'no-store');

@@ -35,6 +35,8 @@
         const failure = await result.json();
         if (typeof failure.redirect === 'string') {
           window.location.replace(failure.redirect);
+        } else if (failure.status === 'blocked') {
+          status.textContent = 'Akun diblokir oleh SSO. Hubungi administrator SSO.';
         } else if (failure.status === 'denied') {
           status.textContent = 'Akun atau website tidak diizinkan oleh SSO.';
         } else if (failure.status === 'forbidden' || result.status === 403) {

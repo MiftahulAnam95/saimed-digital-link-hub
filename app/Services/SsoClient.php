@@ -39,29 +39,17 @@ final class SsoClient
         return ['base' => rtrim($base, '/'), 'login' => $login, 'field' => $field, 'app_url' => $appUrl];
     }
 
-    /** Hanya tujuan yang memang dihasilkan validate.php, pada origin dan base path SSO. */
+    /** Hanya halaman error di origin dan base path SSO; jangan mengakhiri sesi SSO lain. */
     private function approvedRedirect(mixed $value, string $base): ?array
     {
         if (!is_string($value) || strlen($value) > 4096 || filter_var($value, FILTER_VALIDATE_URL) === false) return null;
         $parts = parse_url($value);
         $baseParts = parse_url($base);
-        if (!is_array($parts) || !is_array($baseParts) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])
+        if (!is_array($parts) || !is_array($baseParts) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment']) || isset($parts['query'])
             || !isset($parts['scheme'], $parts['host'], $parts['path']) || $this->origin($value) !== $this->origin($base)) return null;
         $prefix = rtrim($baseParts['path'] ?? '', '/');
-        $allowed = [$prefix.'/logout.php' => 'invalid', $prefix.'/error/401.php' => 'denied', $prefix.'/error/403.php' => 'denied'];
-        $status = $allowed[$parts['path']] ?? null;
-        if ($status === null) return null;
-        $params = [];
-        if (isset($parts['query'])) {
-            if ($status !== 'invalid' || strlen($parts['query']) > 2048) return null;
-            parse_str($parts['query'], $params);
-            foreach ($params as $key => $param) {
-                if (!in_array($key, ['url', 'id'], true) || !is_string($param) || strlen($param) > 1024 || preg_match('/[\x00-\x1f\x7f]/', $param)) return null;
-            }
-        }
-        $destination = $base.substr($parts['path'], strlen($prefix));
-        if ($params) $destination .= '?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986);
-        return ['status' => $status, 'redirect' => $destination];
+        if (!in_array($parts['path'], [$prefix.'/error/401.php', $prefix.'/error/403.php'], true)) return null;
+        return ['status' => 'denied', 'redirect' => $base.substr($parts['path'], strlen($prefix))];
     }
 
     /** @return array{status: string, name?: string, redirect?: string} */
@@ -81,7 +69,11 @@ final class SsoClient
         if (!$response->successful()) return ['status' => 'unavailable'];
         $data = $response->json();
         if (!is_array($data) || !array_key_exists('success', $data)) return ['status' => 'unavailable'];
-        if ($data['success'] === false) return $this->approvedRedirect($data['redirect_url'] ?? null, $settings['base']) ?? ['status' => 'invalid'];
+        if ($data['success'] === false) {
+            if (($data['type'] ?? null) === 'blocked') return ['status' => 'blocked'];
+            // Logout yang diminta untuk token lama tidak boleh mencabut sesi SSO yang lebih baru.
+            return $this->approvedRedirect($data['redirect_url'] ?? null, $settings['base']) ?? ['status' => 'invalid'];
+        }
         if ($data['success'] !== true) return ['status' => 'unavailable'];
         $user = $data['data'] ?? null;
         if (!is_array($user) || !isset($user['id_user']) || !is_scalar($user['id_user']) || trim((string) $user['id_user']) === '') return ['status' => 'invalid'];
