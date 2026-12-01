@@ -36,8 +36,9 @@ function response(status, data = {}) { return { status, ok: status >= 200 && sta
   assert.deepEqual(result.redirects, []);
   result = await run([response(200, { data: { jwt_token: 'test' } }), response(403, { status: 'denied', redirect: 'https://sso.test/error/403.php' })]);
   assert.deepEqual(result.redirects, ['https://sso.test/error/403.php']);
-  result = await run([response(200, { data: { jwt_token: 'test' } }), response(401, { status: 'invalid', redirect: 'https://sso.test/logout.php?url=encoded' })]);
-  assert.deepEqual(result.redirects, ['https://sso.test/logout.php?url=encoded']);
+  result = await run([response(200, { data: { jwt_token: 'test' } }), response(403, { status: 'blocked' })]);
+  assert.match(result.status.textContent, /diblokir/);
+  assert.deepEqual(result.redirects, []);
   result = await run([response(200, { data: { jwt_token: 'test' } }), response(401, { status: 'invalid' })]);
   assert.match(result.status.textContent, /tidak valid/);
   assert.deepEqual(result.redirects, []);

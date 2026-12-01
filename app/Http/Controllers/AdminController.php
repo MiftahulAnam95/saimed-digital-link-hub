@@ -33,11 +33,13 @@ final class AdminController extends Controller
         if ($result['status'] !== 'ok') {
             if ($result['status'] !== 'unavailable') $request->session()->forget(['sso_token', 'sso_last']);
             if ($result['status'] === 'unavailable') abort(503, 'Validasi SSO sementara tidak tersedia.');
-            if ($request->isMethod('GET') && isset($result['redirect'])) return redirect()->away($result['redirect']);
-            if ($result['status'] === 'denied') abort(403, 'Akun atau website tidak diizinkan oleh SSO.');
+            if ($result['status'] === 'blocked') abort(403, 'Akun diblokir oleh SSO.');
             if ($result['status'] === 'forbidden') abort(403, 'Hanya Super Admin yang dapat mengakses halaman ini.');
-            if ($request->isMethod('POST')) abort(401, 'Sesi SSO tidak valid.');
-            return redirect()->route('sso.bridge');
+            // Token sesi lama dapat terhapus setelah logout di aplikasi lain. Untuk GET,
+            // periksa token browser yang sekarang satu kali, lalu tetap validasi di SSO.
+            if ($request->isMethod('GET')) return redirect()->route('sso.bridge');
+            if ($result['status'] === 'denied') abort(403, 'Akun atau website tidak diizinkan oleh SSO.');
+            abort(401, 'Sesi SSO tidak valid.');
         }
         $request->session()->put('sso_last', time());
         $tab = $request->query('tab', 'overview');
