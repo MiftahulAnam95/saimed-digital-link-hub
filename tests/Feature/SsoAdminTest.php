@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+final class SsoAdminTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['sso.base_url' => 'http://sso.example.test/test-sso', 'sso.login_url' => '', 'sso.token_field' => 'jwt_token', 'app.url' => 'http://saimed.example.test', 'session.driver' => 'array']);
+        Http::preventStrayRequests();
+    }
+
+    private function grant(string $role = 'Super Admin'): void
+    {
+        Http::fake(['sso.example.test/*' => Http::response(['success' => true, 'data' => ['id_user' => 5, 'nama_user' => 'Admin Uji', 'nama_role' => $role]], 200)]);
+    }
+
+    public function test_admin_redirects_to_sso_and_configuration_fails_closed(): void
+    {
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+        $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(401);
+        $this->get('/auth/sso')->assertOk()->assertSee('Memeriksa sesi SSO')->assertHeader('X-Frame-Options', 'DENY');
+        config(['sso.token_field' => '']);
+        $this->get('/auth/sso')->assertStatus(503);
+        config(['sso.token_field' => 'jwt_token', 'sso.login_url' => 'https://other.example/login']);
+        $this->get('/auth/sso')->assertStatus(503);
+        config(['sso.login_url' => '', 'session.driver' => 'cookie']);
+        $this->get('/auth/sso')->assertStatus(503);
+    }
+
+    public function test_super_admin_login_revalidation_and_logout(): void
+    {
+        $this->grant();
+        $this->postJson('/auth/sso', ['token' => 'example.jwt.token'])->assertOk()->assertJson(['status' => 'ok']);
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer example.jwt.token')
+            && $request->url() === 'http://sso.example.test/test-sso/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
+        $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji')->assertSee('Super Admin');
+        $this->post('/?page=admin', ['action' => 'logout'])->assertRedirect('http://localhost');
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_forbidden_role_fails_closed(): void
+    {
+        $this->grant('Admin');
+        $this->postJson('/auth/sso', ['token' => 'other.jwt'])->assertForbidden()->assertJson(['status' => 'forbidden']);
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+        $this->withSession(['sso_token' => 'old.jwt', 'sso_last' => time()])->get('/?page=admin')->assertForbidden();
+    }
+
+    public function test_invalid_token_and_untrusted_redirect_fail_closed(): void
+    {
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => 'https://attacker.example'], 200)]);
+        $this->postJson('/auth/sso', ['token' => 'bad.jwt'])->assertUnauthorized()->assertJson(['status' => 'invalid']);
+        $this->withSession(['sso_token' => 'old.jwt', 'sso_last' => time()])->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_validation_redirects_are_restricted_to_sso_allowlist(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        $responses = Http::sequence()
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=encoded%2Bvalue%3D&id=7'])
+            ->push(['success' => false, 'redirect_url' => $base.'/error/403.php'])
+            ->push(['success' => false, 'redirect_url' => $base.'/error/401.php'])
+            ->push(['success' => false, 'type' => 'blocked', 'redirect_url' => $base.'/logout.php?url=encoded'])
+            ->push(['success' => false, 'redirect_url' => 'https://attacker.example/logout.php'])
+            ->push(['success' => false, 'redirect_url' => $base.'/other.php'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?next=https%3A%2F%2Fattacker.example'])
+            ->push(['success' => false, 'redirect_url' => $base.'/error/403.php?url=encoded'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=%0D%0AInjected']);
+        Http::fake(['*' => $responses]);
+        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJson(['status' => 'invalid', 'redirect' => $base.'/logout.php?url=encoded%2Bvalue%3D&id=7']);
+        $this->withSession(['sso_token' => 'valid-format', 'sso_last' => time()])->get('/?page=admin')->assertRedirect($base.'/error/403.php');
+        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertForbidden()->assertJson(['status' => 'denied', 'redirect' => $base.'/error/401.php']);
+        $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJson(['status' => 'invalid', 'redirect' => $base.'/logout.php?url=encoded']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/auth/sso', ['token' => 'valid-format'])->assertUnauthorized()->assertJsonMissingPath('redirect');
+        }
+    }
+
+    public function test_unavailable_sso_and_expired_session_fail_closed(): void
+    {
+        Http::fake(['*' => Http::response('down', 500)]);
+        $this->postJson('/auth/sso', ['token' => 'bad.jwt'])->assertStatus(503);
+        $this->withSession(['sso_token' => 'old.jwt', 'sso_last' => time()])->get('/?page=admin')->assertStatus(503);
+        $this->withSession(['sso_token' => 'old.jwt', 'sso_last' => time() - 1801])->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_admin_and_sso_posts_require_csrf_but_tracking_does_not(): void
+    {
+        $this->app['env'] = 'local';
+        $this->post('/auth/sso', ['token' => 'example'])->assertStatus(419);
+        $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(419);
+        $this->postJson('/?api=track&page=admin', ['eventType' => 'invalid'])->assertStatus(400);
+        $this->postJson('/api/track.php', ['eventType' => 'invalid'])->assertStatus(400);
+    }
+}
