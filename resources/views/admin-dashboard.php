@@ -15,7 +15,7 @@ if (!isset($performance)) {
 }
 $topLink = $topLink ?? null;
 $chart = dashboard_chart($daily);
-$adminName = trim((string) ($identity['name'] ?? '')) ?: 'Admin Lokal';
+$adminName = trim((string) ($identity['name'] ?? '')) ?: 'Super Admin';
 $sessionRemaining = max(0, (int) ($sessionRemaining ?? 0));
 $profilePhotoUrl = $profilePhotoUrl ?? null;
 $dashboardScript = public_path('assets/js/dashboard-session.js');
@@ -113,7 +113,7 @@ $metricIcons = [
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
                         <?php if ($profilePhotoUrl): ?><img src="<?= h($profilePhotoUrl) ?>" alt="" referrerpolicy="no-referrer"><?php endif; ?>
                     </div>
-                    <span class="account-copy"><strong title="<?= h($adminName) ?>"><?= h($adminName) ?></strong><small>Admin Lokal</small></span>
+                    <span class="account-copy"><strong title="<?= h($adminName) ?>"><?= h($adminName) ?></strong><small>Super Admin</small></span>
                 </div>
             </div>
             <div class="dash-actions">
