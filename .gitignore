@@ -1,4 +1,6 @@
 *.log
+*.mmdb
+!tests/fixtures/GeoIP2-Country-Test.mmdb
 .DS_Store
 .env
 .env.backup
