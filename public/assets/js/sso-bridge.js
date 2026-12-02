@@ -3,12 +3,7 @@
   const status = document.getElementById('sso-status');
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
   if (!root || !status || !csrf) return;
-  const loginButton = document.getElementById('sso-login');
-  let starting = false;
   async function startLogin() {
-    if (starting) return;
-    starting = true;
-    if (loginButton) loginButton.disabled = true;
     status.textContent = '';
     try {
       const result = await fetch(root.dataset.startUrl, {
@@ -20,12 +15,9 @@
       if (data.status !== 'ok' || typeof data.redirect !== 'string') throw new Error('SSO start');
       window.location.replace(data.redirect);
     } catch (_) {
-      status.textContent = 'Tidak dapat menyiapkan login SSO. Periksa koneksi dan konfigurasi SSO.';
-      starting = false;
-      if (loginButton) loginButton.disabled = false;
+      status.textContent = 'Tidak dapat menyiapkan login SSO. Periksa koneksi dan konfigurasi SSO, lalu muat ulang halaman.';
     }
   }
-  loginButton?.addEventListener('click', startLogin);
   (async () => {
     try {
       const response = await fetch(root.dataset.tokenUrl, { credentials: 'include', cache: 'no-store', redirect: 'error' });
@@ -65,7 +57,7 @@
         } else if (failure.status === 'forbidden' || result.status === 403) {
           status.textContent = 'Akses ditolak. Halaman admin hanya untuk Super Admin.';
         } else {
-          status.textContent = 'Sesi SSO tidak valid. Buka halaman SSO untuk masuk kembali.';
+          status.textContent = 'Sesi SSO tidak valid. Hubungi administrator SSO untuk masuk kembali.';
         }
       } else {
         status.textContent = 'Validasi SSO tidak tersedia. Periksa konfigurasi atau hubungi administrator.';
