@@ -95,7 +95,7 @@ final class SsoClient
         return $settings['base'].'/logout.php?url='.rawurlencode($encryptedUrl);
     }
 
-    /** @return array{status: string, name?: string, redirect?: string} */
+    /** @return array{status: string, name?: string, user_id?: string, redirect?: string} */
     public function validateToken(mixed $token): array
     {
         $settings = $this->settings();
@@ -122,6 +122,6 @@ final class SsoClient
         if (!is_array($user) || !isset($user['id_user']) || !is_scalar($user['id_user']) || trim((string) $user['id_user']) === '') return ['status' => 'invalid'];
         if (!is_string($user['nama_role'] ?? null) || strcasecmp(trim($user['nama_role']), 'Super Admin') !== 0) return ['status' => 'forbidden'];
         $name = is_string($user['nama_user'] ?? null) ? trim($user['nama_user']) : '';
-        return ['status' => 'ok', 'name' => mb_substr($name ?: 'Super Admin', 0, 120)];
+        return ['status' => 'ok', 'name' => mb_substr($name ?: 'Super Admin', 0, 120), 'user_id' => trim((string) $user['id_user'])];
     }
 }
