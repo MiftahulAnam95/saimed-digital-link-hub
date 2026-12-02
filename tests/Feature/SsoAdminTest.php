@@ -41,8 +41,38 @@ final class SsoAdminTest extends TestCase
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer example.jwt.token')
             && $request->url() === 'http://sso.example.test/test-sso/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
         $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji')->assertSee('Super Admin');
-        $this->post('/?page=admin', ['action' => 'logout'])->assertRedirect('http://localhost');
+    }
+
+    public function test_explicit_logout_clears_local_session_and_redirects_browser_to_sso_logout(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => $base.'/logout.php?url=encrypted%2Bvalue%3D'], 200)]);
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'logout'])
+            ->assertStatus(303)->assertRedirect($base.'/logout.php?url=encrypted%2Bvalue%3D')
+            ->assertSessionMissing('sso_token')->assertSessionMissing('sso_last')->assertHeader('Referrer-Policy', 'no-referrer');
+        Http::assertSent(fn ($request) => !$request->hasHeader('Authorization')
+            && $request->url() === $base.'/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
+        Http::assertSentCount(1);
         $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_logout_clears_local_session_when_sso_is_unavailable(): void
+    {
+        Http::fake(['*' => Http::response('unavailable', 500)]);
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'logout'])->assertStatus(503)
+            ->assertSee('logout SSO tidak dapat diselesaikan')->assertSessionMissing('sso_token');
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_logout_rejects_unsafe_destination_and_anonymous_logout_is_local_only(): void
+    {
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => 'https://attacker.example/logout.php?url=encoded'], 200)]);
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'logout'])->assertStatus(503)->assertSessionMissing('sso_token');
+        $this->post('/?page=admin', ['action' => 'logout'])->assertStatus(401)->assertSee('Logout SSO tidak dapat dipastikan');
+        Http::assertSentCount(1);
     }
 
     public function test_forbidden_role_fails_closed(): void
@@ -150,6 +180,8 @@ final class SsoAdminTest extends TestCase
         $this->app['env'] = 'local';
         $this->post('/auth/sso/start')->assertStatus(419);
         $this->post('/auth/sso', ['token' => 'example'])->assertStatus(419);
+        $this->withSession(['sso_token' => 'example.jwt', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'logout'])->assertStatus(419);
         $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(419);
         $this->postJson('/?api=track&page=admin', ['eventType' => 'invalid'])->assertStatus(400);
         $this->postJson('/api/track.php', ['eventType' => 'invalid'])->assertStatus(400);

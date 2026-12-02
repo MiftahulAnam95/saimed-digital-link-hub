@@ -15,11 +15,23 @@ final class AdminController extends Controller
 
     public function handle(Request $request, SsoClient $sso): Response
     {
-        // Logout tetap tersedia ketika layanan SSO sedang tidak bisa dihubungi.
+        // Logout lokal selalu dilakukan, bahkan bila SSO tidak dapat dihubungi.
         if ($request->isMethod('POST') && $request->input('action') === 'logout') {
+            $token = $request->session()->get('sso_token');
+            $last = $request->session()->get('sso_last');
+            $canLogoutSso = config('session.driver') !== 'cookie' && is_string($token) && $token !== '' && is_int($last);
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect(url('/'), 303);
+            if (!$canLogoutSso) {
+                return response('Sesi SAIMED sudah berakhir. Logout SSO tidak dapat dipastikan; keluar melalui SSO sebelum menggunakan perangkat bersama.', 401)
+                    ->header('Cache-Control', 'no-store, private');
+            }
+            $logoutUrl = $sso->logoutUrl();
+            if ($logoutUrl === null) {
+                return response('Sesi SAIMED sudah berakhir, tetapi logout SSO tidak dapat diselesaikan. Periksa koneksi SSO dan keluar melalui SSO sebelum menggunakan perangkat bersama.', 503)
+                    ->header('Cache-Control', 'no-store, private');
+            }
+            return redirect()->away($logoutUrl, 303)->header('Cache-Control', 'no-store, private')->header('Referrer-Policy', 'no-referrer');
         }
         if (config('session.driver') === 'cookie') abort(503, 'SSO memerlukan penyimpanan sesi server.');
         $last = $request->session()->get('sso_last');

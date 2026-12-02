@@ -52,14 +52,9 @@ final class SsoClient
         return ['status' => 'denied', 'redirect' => $base.substr($parts['path'], strlen($prefix))];
     }
 
-    /**
-     * SSO membuat parameter URL terenkripsi melalui validate.php tanpa token.
-     * Gunakan hanya parameternya, bukan logout.php, agar tidak mengakhiri sesi SSO lain.
-     */
-    public function loginUrl(): ?string
+    /** Ambil parameter tujuan dari SSO, tanpa mengirim token ke URL. */
+    private function encryptedDestination(array $settings): ?string
     {
-        $settings = $this->settings();
-        if (!$settings) return null;
         try {
             $response = Http::acceptJson()->timeout(10)->connectTimeout(5)->withoutRedirecting()
                 ->get($settings['base'].'/api/validate.php', ['url' => $settings['app_url']]);
@@ -81,8 +76,23 @@ final class SsoClient
         if (!preg_match('/^url=([^&]+)$/D', $parts['query'], $matches)) return null;
         $encryptedUrl = urldecode($matches[1]);
         if ($encryptedUrl === '' || strlen($encryptedUrl) > 2048 || preg_match('/[\x00-\x1f\x7f]/', $encryptedUrl)) return null;
+        return $encryptedUrl;
+    }
+
+    public function loginUrl(): ?string
+    {
+        $settings = $this->settings();
+        if (!$settings || ($encryptedUrl = $this->encryptedDestination($settings)) === null) return null;
         $login = $settings['login'] === $settings['base'] ? $settings['base'].'/' : $settings['login'];
         return $login.'?url='.rawurlencode($encryptedUrl);
+    }
+
+    /** Digunakan hanya setelah admin secara eksplisit menekan tombol logout. */
+    public function logoutUrl(): ?string
+    {
+        $settings = $this->settings();
+        if (!$settings || ($encryptedUrl = $this->encryptedDestination($settings)) === null) return null;
+        return $settings['base'].'/logout.php?url='.rawurlencode($encryptedUrl);
     }
 
     /** @return array{status: string, name?: string, redirect?: string} */
