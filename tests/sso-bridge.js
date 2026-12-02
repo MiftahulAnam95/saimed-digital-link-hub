@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const source = fs.readFileSync('public/assets/js/sso-bridge.js', 'utf8');
 async function run(responses) {
   const calls = [], redirects = [], status = { textContent: '' };
-  const root = { dataset: { tokenUrl: 'https://sso.test/api/send-jwt.php', tokenField: 'jwt_token', loginUrl: 'https://sso.test/login', acceptUrl: '/auth/sso', adminUrl: '/?page=admin' } };
-  const document = { getElementById: id => id === 'sso-bridge' ? root : status, querySelector: () => ({ content: 'csrf-value' }) };
+  const root = { dataset: { tokenUrl: 'https://sso.test/api/send-jwt.php', tokenField: 'jwt_token', startUrl: '/auth/sso/start', acceptUrl: '/auth/sso', adminUrl: '/?page=admin' } };
+  const document = { getElementById: id => id === 'sso-bridge' ? root : id === 'sso-status' ? status : null, querySelector: () => ({ content: 'csrf-value' }) };
   const fetch = async (...args) => { calls.push(args); const next = responses.shift(); if (next instanceof Error) throw next; return next; };
   vm.runInNewContext(source, { document, fetch, window: { location: { replace: url => redirects.push(url) } } });
   await new Promise(resolve => setImmediate(resolve));
@@ -21,10 +21,13 @@ function response(status, data = {}) { return { status, ok: status >= 200 && sta
   assert.deepEqual(JSON.parse(result.calls[1][1].body), { token: 'test.secret.token' });
   assert.deepEqual(result.redirects, ['/?page=admin']);
   assert.ok(result.redirects.every(url => !url.includes('test.secret.token')));
-  result = await run([response(400, { status: 'error', message: 'Cookie jwt_token_test tidak ditemukan' })]);
-  assert.deepEqual(result.redirects, ['https://sso.test/login']);
-  result = await run([response(401)]);
-  assert.deepEqual(result.redirects, ['https://sso.test/login']);
+  result = await run([response(400, { status: 'error', message: 'Cookie jwt_token_test tidak ditemukan' }), response(200, { status: 'ok', redirect: 'https://sso.test/?url=encrypted' })]);
+  assert.equal(result.calls[1][0], '/auth/sso/start');
+  assert.equal(result.calls[1][1].headers['X-CSRF-TOKEN'], 'csrf-value');
+  assert.deepEqual(result.redirects, ['https://sso.test/?url=encrypted']);
+  result = await run([response(401), response(503)]);
+  assert.match(result.status.textContent, /Tidak dapat menyiapkan/);
+  assert.deepEqual(result.redirects, []);
   result = await run([response(403, { status: 'error', message: 'Origin tidak diizinkan' })]);
   assert.match(result.status.textContent, /Origin/);
   assert.deepEqual(result.redirects, []);

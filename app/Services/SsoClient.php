@@ -52,6 +52,39 @@ final class SsoClient
         return ['status' => 'denied', 'redirect' => $base.substr($parts['path'], strlen($prefix))];
     }
 
+    /**
+     * SSO membuat parameter URL terenkripsi melalui validate.php tanpa token.
+     * Gunakan hanya parameternya, bukan logout.php, agar tidak mengakhiri sesi SSO lain.
+     */
+    public function loginUrl(): ?string
+    {
+        $settings = $this->settings();
+        if (!$settings) return null;
+        try {
+            $response = Http::acceptJson()->timeout(10)->connectTimeout(5)->withoutRedirecting()
+                ->get($settings['base'].'/api/validate.php', ['url' => $settings['app_url']]);
+        } catch (Throwable $e) {
+            return null;
+        }
+        if (!$response->successful()) return null;
+        $data = $response->json();
+        if (!is_array($data) || ($data['success'] ?? null) !== false || !is_string($data['redirect_url'] ?? null)) return null;
+        $url = $data['redirect_url'];
+        if (strlen($url) > 4096 || filter_var($url, FILTER_VALIDATE_URL) === false) return null;
+        $parts = parse_url($url);
+        $base = parse_url($settings['base']);
+        if (!is_array($parts) || !is_array($base) || !isset($parts['scheme'], $parts['host'], $parts['path'], $parts['query'])
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])
+            || $this->origin($url) !== $this->origin($settings['base'])
+            || $parts['path'] !== rtrim($base['path'] ?? '', '/').'/logout.php') return null;
+        // Satu parameter url saja; jangan menerima redirect yang dapat disuntik.
+        if (!preg_match('/^url=([^&]+)$/D', $parts['query'], $matches)) return null;
+        $encryptedUrl = urldecode($matches[1]);
+        if ($encryptedUrl === '' || strlen($encryptedUrl) > 2048 || preg_match('/[\x00-\x1f\x7f]/', $encryptedUrl)) return null;
+        $login = $settings['login'] === $settings['base'] ? $settings['base'].'/' : $settings['login'];
+        return $login.'?url='.rawurlencode($encryptedUrl);
+    }
+
     /** @return array{status: string, name?: string, redirect?: string} */
     public function validateToken(mixed $token): array
     {

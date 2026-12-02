@@ -3,12 +3,35 @@
   const status = document.getElementById('sso-status');
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
   if (!root || !status || !csrf) return;
+  const loginButton = document.getElementById('sso-login');
+  let starting = false;
+  async function startLogin() {
+    if (starting) return;
+    starting = true;
+    if (loginButton) loginButton.disabled = true;
+    status.textContent = 'Menyiapkan halaman login SSO...';
+    try {
+      const result = await fetch(root.dataset.startUrl, {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
+      });
+      if (!result.ok) throw new Error('SSO start');
+      const data = await result.json();
+      if (data.status !== 'ok' || typeof data.redirect !== 'string') throw new Error('SSO start');
+      window.location.replace(data.redirect);
+    } catch (_) {
+      status.textContent = 'Tidak dapat menyiapkan login SSO. Periksa koneksi dan konfigurasi SSO.';
+      starting = false;
+      if (loginButton) loginButton.disabled = false;
+    }
+  }
+  loginButton?.addEventListener('click', startLogin);
   (async () => {
     try {
       const response = await fetch(root.dataset.tokenUrl, { credentials: 'include', cache: 'no-store', redirect: 'error' });
       // send-jwt.php mengembalikan 400 jika cookie SSO belum ada.
       if (response.status === 400 || response.status === 401) {
-        window.location.replace(root.dataset.loginUrl);
+        await startLogin();
         return;
       }
       if (response.status === 403) {

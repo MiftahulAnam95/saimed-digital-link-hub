@@ -19,4 +19,5 @@ Route::get('/admin', fn () => redirect(url('/').'?page=admin'));
 Route::get('/official', fn () => redirect(url('/').'?page=official'));
 
 Route::get('/auth/sso', [SsoController::class, 'bridge'])->name('sso.bridge');
+Route::post('/auth/sso/start', [SsoController::class, 'start'])->middleware('throttle:20,1')->name('sso.start');
 Route::post('/auth/sso', [SsoController::class, 'accept'])->middleware('throttle:20,1')->name('sso.accept');

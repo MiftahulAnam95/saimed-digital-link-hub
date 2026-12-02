@@ -117,9 +117,38 @@ final class SsoAdminTest extends TestCase
         $this->withSession(['sso_token' => 'old.jwt', 'sso_last' => time() - 1801])->get('/?page=admin')->assertRedirect(route('sso.bridge'));
     }
 
+    public function test_login_start_obtains_encrypted_url_without_a_token_or_global_logout(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => $base.'/logout.php?url=encrypted%2Bvalue%3D'], 200)]);
+        $this->postJson('/auth/sso/start')->assertOk()
+            ->assertJson(['status' => 'ok', 'redirect' => $base.'/?url=encrypted%2Bvalue%3D'])
+            ->assertHeader('Cache-Control', 'no-store, private');
+        Http::assertSent(fn ($request) => !$request->hasHeader('Authorization')
+            && $request->url() === $base.'/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
+        Http::assertSentCount(1);
+    }
+
+    public function test_login_start_rejects_untrusted_and_malformed_sso_responses(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::sequence()
+            ->push(['success' => false, 'redirect_url' => 'https://evil.example/logout.php?url=abc'])
+            ->push(['success' => false, 'redirect_url' => $base.'/error/403.php?url=abc'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=abc&url=def'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=abc&next=evil'])
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=%0D%0Ainjected'])
+            ->push(['success' => true, 'redirect_url' => $base.'/logout.php?url=abc'])
+            ->push('not json', 200)
+            ->push('unavailable', 500)]);
+        for ($i = 0; $i < 9; $i++) $this->postJson('/auth/sso/start')->assertStatus(503)->assertJsonMissingPath('redirect');
+    }
+
     public function test_admin_and_sso_posts_require_csrf_but_tracking_does_not(): void
     {
         $this->app['env'] = 'local';
+        $this->post('/auth/sso/start')->assertStatus(419);
         $this->post('/auth/sso', ['token' => 'example'])->assertStatus(419);
         $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(419);
         $this->postJson('/?api=track&page=admin', ['eventType' => 'invalid'])->assertStatus(400);
