@@ -9,7 +9,7 @@
     if (starting) return;
     starting = true;
     if (loginButton) loginButton.disabled = true;
-    status.textContent = 'Menyiapkan halaman login SSO...';
+    status.textContent = '';
     try {
       const result = await fetch(root.dataset.startUrl, {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
