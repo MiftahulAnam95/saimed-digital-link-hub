@@ -28,6 +28,7 @@ function response(status, data = {}) { return { status, ok: status >= 200 && sta
   assert.deepEqual(result.redirects, ['https://sso.test/?url=encrypted']);
   result = await run([response(401), response(503)]);
   assert.match(result.status.textContent, /Tidak dapat menyiapkan/);
+  assert.match(result.status.textContent, /muat ulang halaman/);
   assert.deepEqual(result.redirects, []);
   result = await run([response(403, { status: 'error', message: 'Origin tidak diizinkan' })]);
   assert.match(result.status.textContent, /Origin/);
