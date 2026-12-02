@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SsoController;
+use App\Services\SsoLoginIntent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,11 @@ Route::match(['get', 'post'], '/', function (Request $request, AdminController $
         return $public->api($request, is_string($api) ? $api : '');
     }
     if ($request->query('page') === 'admin') return $admin->handle($request, app(\App\Services\SsoClient::class));
+    // SSO mengembalikan browser ke APP_URL (root), bukan ke URL admin.
+    // Penanda ini hanya mengarahkan navigasi; admin tetap memvalidasi token SSO.
+    if ($request->isMethod('GET') && $request->query('page', 'home') === 'home' && SsoLoginIntent::consume($request->session())) {
+        return redirect(rtrim(url('/'), '/').'/?page=admin')->header('Cache-Control', 'no-store, private');
+    }
     return $public->page($request);
 });
 Route::match(['get', 'post'], '/api/{api}', fn (Request $request, string $api, PublicController $controller) => $controller->api($request, preg_replace('/\.php$/', '', $api)));

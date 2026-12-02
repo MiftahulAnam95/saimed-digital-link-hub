@@ -75,6 +75,60 @@ final class SsoAdminTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_login_return_from_sso_root_redirects_once_to_admin_without_authorizing_it(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => $base.'/logout.php?url=encoded'], 200)]);
+        $this->postJson('/auth/sso/start')->assertOk()->assertSessionHas('sso_admin_return_started');
+        // Public tracking and other pages must not consume the marker.
+        $this->postJson('/?api=track', ['eventType' => 'invalid'])->assertStatus(400)->assertSessionHas('sso_admin_return_started');
+        $this->get('/?page=official')->assertOk()->assertSessionHas('sso_admin_return_started');
+        // The browser comes back to APP_URL; this is navigation only, not a login.
+        $this->get('/')->assertRedirect('http://localhost/?page=admin')->assertSessionMissing('sso_admin_return_started');
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+        $this->get('/')->assertOk();
+    }
+
+    public function test_return_from_sso_completes_login_and_opens_dashboard(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::sequence()
+            ->push(['success' => false, 'redirect_url' => $base.'/logout.php?url=encoded'])
+            ->push(['success' => true, 'data' => ['id_user' => 1, 'nama_user' => 'Admin Uji', 'nama_role' => 'Super Admin']])
+            ->push(['success' => true, 'data' => ['id_user' => 1, 'nama_user' => 'Admin Uji', 'nama_role' => 'Super Admin']])]);
+        $this->postJson('/auth/sso/start')->assertOk();
+        $this->get('/')->assertRedirect('http://localhost/?page=admin');
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+        $this->postJson('/auth/sso', ['token' => 'valid.jwt.token'])->assertOk();
+        $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji');
+    }
+
+    public function test_login_intent_expires_and_does_not_redirect_normal_public_visits(): void
+    {
+        $this->get('/')->assertOk();
+        $this->withSession(['sso_admin_return_started' => time() - 601])->get('/')->assertOk()->assertSessionMissing('sso_admin_return_started');
+        $this->withSession(['sso_admin_return_started' => time() + 10])->get('/')->assertOk()->assertSessionMissing('sso_admin_return_started');
+        $this->withSession(['sso_admin_return_started' => 'invalid'])->get('/')->assertOk()->assertSessionMissing('sso_admin_return_started');
+    }
+
+    public function test_logout_sets_login_return_intent_only_after_sso_logout_url_available(): void
+    {
+        $base = 'http://sso.example.test/test-sso';
+        Http::fake(['*' => Http::response(['success' => false, 'redirect_url' => $base.'/logout.php?url=encoded'], 200)]);
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->post('/?page=admin', ['action' => 'logout'])->assertStatus(303)->assertSessionHas('sso_admin_return_started');
+        $this->get('/')->assertRedirect('http://localhost/?page=admin')->assertSessionMissing('sso_admin_return_started');
+        $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
+    }
+
+    public function test_successful_sso_accept_clears_unused_return_intent(): void
+    {
+        $this->grant();
+        $this->withSession(['sso_admin_return_started' => time()])
+            ->postJson('/auth/sso', ['token' => 'example.jwt.token'])->assertOk()->assertSessionMissing('sso_admin_return_started');
+        $this->get('/')->assertOk();
+    }
+
     public function test_forbidden_role_fails_closed(): void
     {
         $this->grant('Admin');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\SsoClient;
+use App\Services\SsoLoginIntent;
 use App\Services\LinkActions;
 use App\Services\AnalyticsExport;
 use Illuminate\Http\Request;
@@ -31,6 +32,8 @@ final class AdminController extends Controller
                 return response('Sesi SAIMED sudah berakhir, tetapi logout SSO tidak dapat diselesaikan. Periksa koneksi SSO dan keluar melalui SSO sebelum menggunakan perangkat bersama.', 503)
                     ->header('Cache-Control', 'no-store, private');
             }
+            // logout.php SSO menampilkan login; setelah login SSO kembali ke APP_URL.
+            SsoLoginIntent::begin($request->session());
             return redirect()->away($logoutUrl, 303)->header('Cache-Control', 'no-store, private')->header('Referrer-Policy', 'no-referrer');
         }
         if (config('session.driver') === 'cookie') abort(503, 'SSO memerlukan penyimpanan sesi server.');

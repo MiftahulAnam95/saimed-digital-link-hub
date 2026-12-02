@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\SsoClient;
+use App\Services\SsoLoginIntent;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,11 +25,12 @@ final class SsoController extends Controller
             ->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self' ".$origin."; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
 
-    public function start(SsoClient $sso): Response
+    public function start(Request $request, SsoClient $sso): Response
     {
         if (config('session.driver') === 'cookie') return response()->json(['status' => 'unavailable'], 503)->header('Cache-Control', 'no-store');
         $url = $sso->loginUrl();
         if ($url === null) return response()->json(['status' => 'unavailable'], 503)->header('Cache-Control', 'no-store');
+        SsoLoginIntent::begin($request->session());
         return response()->json(['status' => 'ok', 'redirect' => $url])->header('Cache-Control', 'no-store');
     }
 
@@ -46,6 +48,7 @@ final class SsoController extends Controller
         }
         $request->session()->regenerate(true);
         $request->session()->regenerateToken();
+        SsoLoginIntent::clear($request->session());
         $request->session()->put(['sso_token' => $token, 'sso_last' => time()]);
         return response()->json(['status' => 'ok'])->header('Cache-Control', 'no-store');
     }
