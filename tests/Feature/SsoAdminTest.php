@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Services\ProfilePhoto;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -41,6 +42,24 @@ final class SsoAdminTest extends TestCase
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer example.jwt.token')
             && $request->url() === 'http://sso.example.test/test-sso/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
         $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji')->assertSee('Super Admin');
+    }
+
+    public function test_profile_photo_uses_validated_sso_user_only(): void
+    {
+        $this->grant();
+        $photo = $this->mock(ProfilePhoto::class);
+        $photo->shouldReceive('forUser')->once()->with('5')->andReturn('https://account.example.test/profile/foto.jpg');
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->get('/?page=admin')->assertOk()->assertSee('https://account.example.test/profile/foto.jpg');
+    }
+
+    public function test_profile_photo_is_not_looked_up_for_forbidden_user(): void
+    {
+        $this->grant('Admin');
+        $photo = $this->mock(ProfilePhoto::class);
+        $photo->shouldNotReceive('forUser');
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->get('/?page=admin')->assertForbidden();
     }
 
     public function test_explicit_logout_clears_local_session_and_redirects_browser_to_sso_logout(): void

@@ -7,6 +7,7 @@ use App\Services\SsoClient;
 use App\Services\SsoLoginIntent;
 use App\Services\LinkActions;
 use App\Services\AnalyticsExport;
+use App\Services\ProfilePhoto;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -65,7 +66,7 @@ final class AdminController extends Controller
         }
         if (in_array($request->query('export'), ['csv', 'xlsx'], true)) return app(AnalyticsExport::class)->export($request);
         $identity = ['name'=>$result['name']];
-        $profilePhotoUrl = null;
+        $profilePhotoUrl = app(ProfilePhoto::class)->forUser($result['user_id']);
         $sessionRemaining = self::TIMEOUT;
         $notice = $request->session()->get('notice', '');
         $noticeType = $request->session()->get('notice_type', '');
