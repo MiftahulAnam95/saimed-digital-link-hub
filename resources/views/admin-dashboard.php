@@ -443,13 +443,14 @@ $metricIcons = [
                     <h2>Log Aktivitas Pengunjung</h2>
                     <p>50 event terbaru · <?= h($periodLabel) ?></p>
                 </div>
-                <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti alamat IP tidak tersedia.</p>
+                <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti IP atau negara tidak tersedia. Negara merupakan perkiraan berdasarkan IP.</p>
                 <div class="activity-table-wrap" tabindex="0" role="region" aria-label="Tabel log aktivitas pengunjung; geser ke samping untuk melihat seluruh kolom">
                     <table id="activity-table" class="display activity-table">
                         <thead>
-                            <tr><th>Waktu (WIB)</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th></tr>
+                            <tr><th>Waktu (WIB)</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th></tr>
                         </thead>
                         <tbody>
+                            <?php $visitorCountry = app(\App\Services\VisitorCountry::class); ?>
                             <?php foreach (array_slice($events, 0, 50) as $event): ?>
                                 <tr>
                                     <td data-order="<?= h($event['created_at'] ?? '') ?>"><?= h(dashboard_wib($event['created_at'] ?? null, 'd M Y H:i')) ?></td>
@@ -457,6 +458,7 @@ $metricIcons = [
                                     <td><?= h(dashboard_event_label($event, 'Halaman publik')) ?></td>
                                     <td><?= h($event['device']) ?></td>
                                     <td><?= h(($event['ip_address'] ?? '') ?: '—') ?></td>
+                                    <td><?= h($visitorCountry->forIp($event['ip_address'] ?? null) ?? '—') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
