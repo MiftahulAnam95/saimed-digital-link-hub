@@ -165,7 +165,7 @@ $metricIcons = [
             <p class="notice" role="status" id="dashboard-notice" data-notice-type="<?= h(in_array($noticeType ?? '', ['success', 'error'], true) ? $noticeType : '') ?>"><?= h($notice) ?></p>
         <?php endif; ?>
         <?php if ($dbError): ?>
-            <p class="notice error">Database tidak tersedia. Periksa konfigurasi MySQL dan jalankan schema.sql.</p>
+            <p class="notice error">Data analytics tidak dapat dimuat. Periksa koneksi MySQL dan log server.</p>
         <?php endif; ?>
 
         <?php if ($tab === 'overview'): ?>
