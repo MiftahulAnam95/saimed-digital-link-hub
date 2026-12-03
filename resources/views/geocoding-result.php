@@ -9,16 +9,18 @@ require __DIR__.'/includes/header.php';
         <h1 id="result-title">Foto dan koordinat tersimpan</h1>
         <p>Alamat Google hanya ditampilkan pada halaman ini dan tidak disimpan ke database. Jangan muat ulang halaman ini karena dapat mengirim ulang foto dan membuat data baru.</p>
         <dl class="geo-result-values">
-            <div><dt>Latitude dari foto</dt><dd><?= h($geoResult['latitude']) ?></dd></div>
-            <div><dt>Longitude dari foto</dt><dd><?= h($geoResult['longitude']) ?></dd></div>
+            <div><dt>Latitude perangkat</dt><dd><?= h($geoResult['latitude']) ?></dd></div>
+            <div><dt>Longitude perangkat</dt><dd><?= h($geoResult['longitude']) ?></dd></div>
         </dl>
+        <?php if (!empty($geoResult['address'])): ?>
         <div class="geo-google-result">
             <strong>Perkiraan alamat</strong>
             <p><?= h($geoResult['address']) ?></p>
             <?php if ($geoResult['location_type'] !== ''): ?><small>Tipe hasil: <?= h($geoResult['location_type']) ?></small><?php endif; ?>
             <p class="geo-attribution" translate="no">Google Maps</p>
         </div>
-        <p>Periksa alamat secara manual. GPS foto dan hasil geocoding tidak menjamin lokasi yang tepat atau keaslian foto.</p>
+        <?php else: ?><p><?= h($geoResult['warning'] ?? 'Alamat Google belum tersedia.') ?></p><?php endif; ?>
+        <p>Periksa alamat secara manual. Lokasi perangkat dan hasil geocoding tidak menjamin lokasi yang tepat atau keaslian foto.</p>
         <a class="button primary" href="?page=admin&amp;tab=geocoding">Kembali ke tes lokasi</a>
     </section>
 </main>

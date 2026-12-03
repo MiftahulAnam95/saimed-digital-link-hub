@@ -717,3 +717,9 @@
 @media (max-width: 760px) { .dashboard .geo-panel { padding: 20px; } .geo-result-card { padding: 22px; } }
 .dashboard .geo-pagination { display: flex; align-items: center; gap: 18px; padding: 15px 2px; color: #7b909d; font-size: 12px; }
 .dashboard .geo-pagination a { color: #0875c1; }
+
+.dashboard .geo-camera { display: block; width: min(100%, 520px); max-height: 390px; object-fit: contain; border-radius: 10px; background: #182a34; }
+.dashboard .geo-camera[hidden], .dashboard .geo-form [hidden] { display: none; }
+.dashboard .geo-status, .dashboard .geo-location { margin: 0; color: #496a7c; font-size: 13px; line-height: 1.6; }
+.dashboard .geo-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.dashboard .geo-google-result { max-width: 700px; }

@@ -88,15 +88,18 @@ final class AdminController extends Controller
                         RateLimiter::hit($limitKey, 60);
                         if ($request->input('consent') !== '1') throw new InvalidArgumentException('Konfirmasi izin penggunaan foto dan pengiriman koordinat ke Google.');
                         $photo = $request->file('photo');
-                        if (!$photo || is_array($photo)) throw new InvalidArgumentException('Pilih foto JPEG asli.');
-                        $geoResult = app(PhotoGeocoding::class)->save($photo);
+                        if (!$photo || is_array($photo)) throw new InvalidArgumentException('Ambil foto melalui kamera.');
+                        $geoResult = app(PhotoGeocoding::class)->save($photo, $request->input('latitude'), $request->input('longitude'));
+                        if ($request->expectsJson()) return response()->json(['ok' => true, 'result' => $geoResult])->header('Cache-Control', 'no-store, private');
                         // Respons langsung, tanpa menyimpan hasil Google ke sesi atau database.
                         return response()->view('geocoding-result', ['geoResult' => $geoResult])->header('Cache-Control', 'no-store, private')->header('Referrer-Policy', 'no-referrer');
                     }
                 } catch (InvalidArgumentException|GeocodingException $e) {
+                    if ($request->expectsJson()) return response()->json(['ok' => false, 'message' => $e->getMessage()], 422)->header('Cache-Control', 'no-store, private');
                     $request->session()->flash('notice', $e->getMessage());
                     $request->session()->flash('notice_type', 'error');
                 } catch (Throwable $e) {
+                    if ($request->expectsJson()) return response()->json(['ok' => false, 'message' => 'Tes tidak dapat diselesaikan. Periksa konfigurasi dan coba lagi.'], 500)->header('Cache-Control', 'no-store, private');
                     $request->session()->flash('notice', 'Tes tidak dapat diselesaikan. Periksa konfigurasi dan coba lagi.');
                     $request->session()->flash('notice_type', 'error');
                 }
