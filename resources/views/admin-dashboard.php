@@ -41,16 +41,19 @@ $tabs = [
     'overview' => 'Ringkasan',
     'links' => 'Kelola Tautan',
     'activity' => 'Aktivitas',
+    'geocoding' => 'Geocoding API (Demo)',
 ];
 $tabDescriptions = [
     'overview' => 'Pantau performa dan aktivitas digital SAIMED dalam satu tempat.',
     'links' => 'Atur tautan yang tampil di halaman publik SAIMED.',
     'activity' => 'Lihat riwayat kunjungan dan interaksi pengunjung.',
+    'geocoding' => 'Uji koordinat GPS dari foto dan perkiraan alamat.',
 ];
 $tabIcons = [
     'overview' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     'links' => '<path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19"/>',
     'activity' => '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    'geocoding' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
 ];
 $metrics = [
     ['label' => 'Total Kunjungan', 'value' => $views, 'icon' => 'eye', 'trend' => $days === 'all' || $dbError ? null : dashboard_trend($views, $previousViews)],
@@ -436,6 +439,8 @@ $metricIcons = [
                 </dialog>
             </section>
 
+        <?php elseif ($tab === 'geocoding'): ?>
+            <?php require __DIR__.'/includes/geocoding-test.php'; ?>
         <?php else: ?>
             <section class="panel activity-panel">
                 <div class="activity-heading">
