@@ -47,7 +47,7 @@ $tabDescriptions = [
     'overview' => 'Pantau performa dan aktivitas digital SAIMED dalam satu tempat.',
     'links' => 'Atur tautan yang tampil di halaman publik SAIMED.',
     'activity' => 'Lihat riwayat kunjungan dan interaksi pengunjung.',
-    'geocoding' => 'Uji koordinat GPS dari foto dan perkiraan alamat.',
+    'geocoding' => 'Simulasi kamera dan lokasi perangkat untuk bukti kirim.',
 ];
 $tabIcons = [
     'overview' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -488,5 +488,6 @@ $metricIcons = [
 <script src="assets/js/dashboard-links.js?v=<?= h($linksScriptVersion) ?>" defer></script>
 <?php endif; ?>
 <?php if ($tab === 'activity'): ?><script src="assets/js/dashboard-activity.js?v=<?= h($activityScriptVersion) ?>" defer></script><?php endif; ?>
+<?php if ($tab === 'geocoding'): ?><?php $geoScript = public_path('assets/js/geocoding-camera.js'); ?><script src="assets/js/geocoding-camera.js?v=<?= h(is_readable($geoScript) ? substr(hash_file('sha256', $geoScript), 0, 12) : '') ?>" defer></script><?php endif; ?>
 <script src="assets/js/dashboard-session.js?v=<?= h($dashboardScriptVersion) ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

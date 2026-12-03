@@ -1,26 +1,43 @@
 <section class="panel geo-panel" aria-labelledby="geo-title">
     <div class="activity-heading">
-        <p class="activity-eyebrow">FITUR SEMENTARA</p>
-        <h2 id="geo-title">Tes lokasi dari foto</h2>
-        <p>Ambil koordinat GPS dari foto JPEG asli dan periksa perkiraan alamatnya.</p>
+        <p class="activity-eyebrow">SIMULASI SUPER ADMIN</p>
+        <h2 id="geo-title">Tes bukti kirim dengan kamera</h2>
+        <p>Berikan izin lokasi, buka kamera, lalu ambil dan simpan foto beserta lokasi perangkat.</p>
     </div>
     <div class="geo-information">
-        Foto harus memiliki metadata GPS. Foto dari aplikasi pesan atau hasil screenshot sering tidak menyimpan GPS. Lokasi dan alamat adalah perkiraan, bukan bukti pasti posisi pengiriman.
+        Lokasi diambil dari browser sebelum kamera dibuka, bukan dari EXIF foto. Lokasi dan alamat hanya perkiraan; kamera atau lokasi perangkat dapat dimanipulasi dan tidak membuktikan bahwa barang terkirim.
     </div>
     <?php if ($geocodingUnavailable): ?>
         <p class="notice error">Tabel tes belum tersedia. Minta administrator menjalankan migrasi khusus setelah backup.</p>
     <?php endif; ?>
-    <form class="geo-form" method="post" action="?page=admin&amp;tab=geocoding" enctype="multipart/form-data">
+    <noscript><p class="notice error">JavaScript diperlukan untuk meminta izin lokasi dan kamera.</p></noscript>
+    <form id="geo-capture-form" class="geo-form" method="post" action="?page=admin&amp;tab=geocoding" enctype="multipart/form-data">
         <?php token_input(); ?>
         <input type="hidden" name="action" value="geocoding_test">
-        <label for="geo-photo">Foto bukti kirim (JPEG, maksimal 8 MB)</label>
-        <input id="geo-photo" name="photo" type="file" accept="image/jpeg,.jpg,.jpeg" required>
-        <label class="geo-consent"><input type="checkbox" name="consent" value="1" required><span>Saya berhak menggunakan foto ini dan memahami bahwa koordinat GPS akan dikirim ke Google Geocoding. Foto asli dan koordinat disimpan secara privat; alamat Google hanya ditampilkan sementara.</span></label>
-        <button class="button primary" type="submit">Tes dan simpan foto</button>
+        <label class="geo-consent"><input id="geo-consent" type="checkbox" name="consent" value="1" required><span>Saya berhak menggunakan foto dan lokasi ini. Koordinat dapat dikirim ke Google Geocoding untuk perkiraan alamat; foto dan koordinat disimpan secara privat.</span></label>
+        <p id="geo-status" class="geo-status" role="status" aria-live="polite">Centang persetujuan dan minta lokasi untuk memulai.</p>
+        <button class="button primary" type="button" id="geo-locate">1. Minta lokasi</button>
+        <p id="geo-location" class="geo-location" hidden></p>
+        <button class="button primary" type="button" id="geo-open" hidden>2. Buka kamera</button>
+        <video id="geo-video" class="geo-camera" playsinline autoplay muted hidden aria-label="Pratinjau kamera"></video>
+        <canvas id="geo-canvas" hidden></canvas>
+        <img id="geo-preview" class="geo-camera" alt="Pratinjau foto bukti kirim" hidden>
+        <div class="geo-buttons">
+            <button class="button primary" type="button" id="geo-snap" hidden>3. Ambil foto</button>
+            <button class="button" type="button" id="geo-retake" hidden>Foto ulang</button>
+            <button class="button primary" type="submit" id="geo-save" hidden>4. Simpan bukti tes</button>
+        </div>
+        <section id="geo-result" class="geo-google-result" hidden aria-live="polite">
+            <strong>Foto dan lokasi berhasil disimpan</strong>
+            <p id="geo-result-coordinates"></p>
+            <div id="geo-address-area" hidden><strong>Perkiraan alamat</strong><p id="geo-address"></p><p class="geo-attribution" translate="no">Google Maps</p></div>
+            <p id="geo-warning" hidden></p>
+            <a href="?page=admin&amp;tab=geocoding">Perbarui riwayat tes</a>
+        </section>
     </form>
     <div class="geo-history">
         <h3>Riwayat tes</h3>
-        <p>Menampilkan hingga 50 tes per halaman. Hapus data tes yang tidak lagi diperlukan.</p>
+        <p>Menampilkan hingga 50 tes per halaman. Data tes dari versi sebelumnya mungkin menggunakan lokasi EXIF foto. Hapus data tes yang tidak lagi diperlukan.</p>
         <?php if (!$geocodingTests): ?>
             <p>Belum ada data tes.</p>
         <?php else: ?>

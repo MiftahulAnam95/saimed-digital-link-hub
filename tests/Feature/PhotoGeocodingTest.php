@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Services\GeocodingException;
-use App\Services\PhotoCoordinates;
 use App\Services\PhotoGeocoding;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
-use InvalidArgumentException;
 use Tests\TestCase;
 
 final class PhotoGeocodingTest extends TestCase
@@ -24,31 +22,6 @@ final class PhotoGeocodingTest extends TestCase
     private function grant(string $role = 'Super Admin'): void
     {
         Http::fake(['sso.example.test/*' => Http::response(['success' => true, 'data' => ['id_user' => 5, 'nama_user' => 'Admin Uji', 'nama_role' => $role]], 200)]);
-    }
-
-    public function test_exif_coordinates_are_calculated_and_signs_respected(): void
-    {
-        $gps = ['GPSLatitude' => ['6/1', '12/1', '3000/100'], 'GPSLatitudeRef' => 'S', 'GPSLongitude' => ['106/1', '48/1', '0/1'], 'GPSLongitudeRef' => 'E'];
-        $result = (new PhotoCoordinates())->fromGps($gps);
-        $this->assertEqualsWithDelta(-6.2083333, $result['latitude'], 0.0000001);
-        $this->assertEqualsWithDelta(106.8, $result['longitude'], 0.0000001);
-    }
-
-    public function test_original_jpeg_gps_is_read_from_fixture(): void
-    {
-        if (!function_exists('exif_read_data')) $this->markTestSkipped('PHP EXIF extension not installed');
-        $coordinates = (new PhotoCoordinates())->fromJpeg(base_path('tests/fixtures/geocoding-gps.jpg'));
-        $this->assertEqualsWithDelta(-6.2083333, $coordinates['latitude'], 0.0000001);
-        $this->assertEqualsWithDelta(106.8, $coordinates['longitude'], 0.0000001);
-        $this->expectException(InvalidArgumentException::class);
-        (new PhotoCoordinates())->fromJpeg(base_path('tests/fixtures/geocoding-no-gps.jpg'));
-    }
-
-    public function test_exif_missing_or_invalid_is_rejected(): void
-    {
-        foreach ([[], ['GPSLatitude' => ['1/0', '0/1', '0/1'], 'GPSLatitudeRef' => 'N', 'GPSLongitude' => ['0/1', '0/1', '0/1'], 'GPSLongitudeRef' => 'E']] as $gps) {
-            try { (new PhotoCoordinates())->fromGps($gps); $this->fail('Invalid GPS accepted'); } catch (InvalidArgumentException $e) { $this->assertStringContainsString('GPS', $e->getMessage()); }
-        }
     }
 
     public function test_reverse_geocoding_uses_google_and_does_not_leak_key_on_error(): void
@@ -98,16 +71,36 @@ final class PhotoGeocodingTest extends TestCase
     {
         $this->grant();
         $service = $this->mock(PhotoGeocoding::class);
-        $service->shouldReceive('save')->once()->andReturn(['latitude' => -6.2, 'longitude' => 106.8, 'address' => 'Alamat Uji', 'location_type' => 'ROOFTOP']);
-        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])->post('/?page=admin&tab=geocoding', ['action' => 'geocoding_test', 'consent' => '1', 'photo' => UploadedFile::fake()->create('foto.jpg', 10, 'image/jpeg')])
+        $service->shouldReceive('save')->once()->andReturn(['latitude' => -6.2, 'longitude' => 106.8, 'address' => 'Alamat Uji', 'location_type' => 'ROOFTOP', 'warning' => '']);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])->post('/?page=admin&tab=geocoding', ['action' => 'geocoding_test', 'consent' => '1', 'latitude' => '-6.2', 'longitude' => '106.8', 'photo' => UploadedFile::fake()->create('foto.jpg', 10, 'image/jpeg')])
             ->assertOk()->assertSee('Alamat Uji')->assertSee('Google Maps')->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_camera_submission_returns_transient_json(): void
+    {
+        $this->grant();
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldReceive('save')->once()->withArgs(fn ($photo, $lat, $lng) => $photo instanceof UploadedFile && $lat === '-6.2' && $lng === '106.8')
+            ->andReturn(['latitude' => -6.2, 'longitude' => 106.8, 'address' => '', 'location_type' => '', 'warning' => 'Alamat belum tersedia']);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])->withHeader('Accept', 'application/json')
+            ->post('/?page=admin&tab=geocoding', ['action' => 'geocoding_test', 'consent' => '1', 'latitude' => '-6.2', 'longitude' => '106.8', 'photo' => UploadedFile::fake()->create('foto.jpg', 10, 'image/jpeg')])
+            ->assertOk()->assertJsonPath('ok', true)->assertJsonPath('result.warning', 'Alamat belum tersedia')->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_missing_or_invalid_browser_coordinates_are_rejected(): void
+    {
+        $this->grant();
+        $photo = new UploadedFile(base_path('tests/fixtures/geocoding-no-gps.jpg'), 'foto.jpg', 'image/jpeg', null, true);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])->withHeader('Accept', 'application/json')
+            ->post('/?page=admin&tab=geocoding', ['action' => 'geocoding_test', 'consent' => '1', 'latitude' => '91', 'longitude' => '106.8', 'photo' => $photo])
+            ->assertStatus(422)->assertJsonPath('ok', false);
     }
 
     public function test_authorized_photo_response_is_private(): void
     {
         $this->grant();
         $service = $this->mock(PhotoGeocoding::class);
-        $service->shouldReceive('imagePath')->once()->with(1)->andReturn(base_path('tests/fixtures/geocoding-gps.jpg'));
+        $service->shouldReceive('imagePath')->once()->with(1)->andReturn(base_path('tests/fixtures/geocoding-no-gps.jpg'));
         $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])->get('/?page=admin&tab=geocoding&photo=1')
             ->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('X-Content-Type-Options', 'nosniff');
     }
