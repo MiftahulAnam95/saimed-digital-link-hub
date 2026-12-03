@@ -687,3 +687,33 @@
 .dashboard table.dataTable.display.links-table > tbody > tr:hover > td,
 .dashboard table.dataTable.display.activity-table > tbody > tr > td,
 .dashboard table.dataTable.display.activity-table > tbody > tr:hover > td { box-shadow: none; }
+
+/* Tes geocoding sementara: foto tetap berada di storage privat. */
+.dashboard .geo-panel { padding: 26px; }
+.dashboard .geo-information { max-width: 800px; padding: 14px 16px; border: 1px solid #d6e8f7; border-radius: 10px; background: #f2f9fe; color: #496a7c; font-size: 13px; line-height: 1.6; }
+.dashboard .geo-form { display: grid; justify-items: start; gap: 12px; margin: 22px 0 32px; }
+.dashboard .geo-form > label:first-of-type { color: #294d5f; font-size: 13px; font-weight: 700; }
+.dashboard .geo-form input[type=file] { width: min(100%, 520px); padding: 10px; border: 1px solid #dfe9ee; border-radius: 9px; background: #fbfdfe; }
+.dashboard .geo-consent { display: flex; align-items: flex-start; gap: 9px; max-width: 700px; color: #5e7886; font-size: 12px; line-height: 1.6; }
+.dashboard .geo-consent input { flex: 0 0 auto; width: auto; margin-top: 3px; }
+.dashboard .geo-history h3 { color: #203e4e; font-size: 16px; }
+.dashboard .geo-history > p { margin: 8px 0 16px; color: #7b909d; font-size: 12px; }
+.dashboard .geo-table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #e8eff3; border-radius: 10px; }
+.dashboard .geo-table { min-width: 670px; width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+.dashboard .geo-table th { padding: 15px 16px; background: #e3f1fd; color: #315369; white-space: nowrap; }
+.dashboard .geo-table td { padding: 14px 16px; border-top: 1px solid #e8eff3; color: #4f6b79; }
+.dashboard .geo-table a { color: #0875c1; }
+.geo-result-page { min-height: 100vh; padding: 60px 20px; background: #f6f9fb; font-family: 'Segoe UI', Arial, sans-serif; color: #294d5f; }
+.geo-result-card { width: min(100%, 680px); margin: auto; padding: 30px; border: 1px solid #e3ebf0; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(40, 78, 93, .07); }
+.geo-result-card h1 { margin: 6px 0 12px; color: #203e4e; font-size: 24px; }
+.geo-result-card > p { margin: 14px 0; font-size: 13px; line-height: 1.6; }
+.geo-result-eyebrow { color: #1790db; font-size: 10px !important; font-weight: 800; letter-spacing: .11em; }
+.geo-result-values { display: flex; flex-wrap: wrap; gap: 24px; margin: 24px 0; }
+.geo-result-values dt { margin-bottom: 5px; color: #78909d; font-size: 12px; }
+.geo-result-values dd { margin: 0; font-size: 16px; font-weight: 700; }
+.geo-google-result { padding: 16px; border: 1px solid #d6e8f7; border-radius: 10px; background: #f7fbfe; font-size: 13px; }
+.geo-google-result p { margin: 8px 0; }
+.geo-attribution { color: #5e5e5e; font: normal 400 14px Roboto, sans-serif; letter-spacing: normal; white-space: nowrap; }
+@media (max-width: 760px) { .dashboard .geo-panel { padding: 20px; } .geo-result-card { padding: 22px; } }
+.dashboard .geo-pagination { display: flex; align-items: center; gap: 18px; padding: 15px 2px; color: #7b909d; font-size: 12px; }
+.dashboard .geo-pagination a { color: #0875c1; }
