@@ -5,7 +5,7 @@
   const el = id => document.getElementById('geo-' + id);
   const status = text => { el('status').textContent = text; };
   const locate = el('locate'), open = el('open'), snap = el('snap'), retake = el('retake'), save = el('save');
-  const video = el('video'), preview = el('preview'), canvas = el('canvas');
+  const video = el('video'), preview = el('preview'), canvas = el('canvas'), upload = el('upload'), file = el('file');
   let position = null, captured = null, stream = null, previewUrl = null, serial = 0, saving = false;
   const maxAgeMs = 120000;
 
@@ -22,6 +22,7 @@
     preview.removeAttribute('src');
     preview.hidden = true;
     captured = null;
+    file.value = '';
     retake.hidden = true;
     save.hidden = true;
   }
@@ -31,6 +32,7 @@
     stopCamera();
     clearPreview();
     open.hidden = true;
+    upload.hidden = true;
     el('location').hidden = true;
     locate.hidden = false;
     locate.disabled = false;
@@ -39,7 +41,7 @@
   function requireFresh() {
     if (fresh()) return true;
     reset();
-    status('Lokasi sudah terlalu lama atau belum tersedia. Minta lokasi kembali sebelum membuka kamera.');
+    status('Lokasi sudah terlalu lama atau belum tersedia. Minta lokasi kembali sebelum memilih foto.');
     return false;
   }
 
@@ -48,8 +50,8 @@
     reset();
     el('result').hidden = true;
     if (!el('consent').checked) { status('Centang persetujuan terlebih dahulu.'); return; }
-    if (!window.isSecureContext || !navigator.geolocation || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      status('Lokasi dan kamera memerlukan browser yang mendukung HTTPS atau localhost.'); return;
+    if (!window.isSecureContext || !navigator.geolocation) {
+      status('Lokasi memerlukan browser yang mendukung HTTPS atau localhost.'); return;
     }
     const token = ++serial;
     locate.disabled = true;
@@ -65,7 +67,8 @@
       el('location').textContent = `Lokasi: ${latitude.toFixed(7)}, ${longitude.toFixed(7)} · perkiraan akurasi ±${Math.round(accuracy)} m`;
       el('location').hidden = false;
       open.hidden = false;
-      status('Lokasi didapat. Pilih Buka kamera; izin kamera akan diminta oleh browser.');
+      upload.hidden = false;
+      status('Lokasi didapat. Buka kamera atau unggah foto JPEG dari perangkat.');
     }, error => {
       if (token !== serial) return;
       locate.disabled = false;
@@ -75,6 +78,7 @@
 
   async function openCamera() {
     if (saving || !el('consent').checked || !requireFresh()) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('Kamera tidak didukung browser. Anda dapat mengunggah foto JPEG.'); return; }
     stopCamera(); clearPreview();
     const token = ++serial;
     open.disabled = true;
@@ -99,6 +103,31 @@
   }
   open.addEventListener('click', openCamera);
   retake.addEventListener('click', openCamera);
+  upload.addEventListener('click', () => {
+    if (saving || !el('consent').checked || !requireFresh()) return;
+    // Batalkan permintaan kamera yang masih tertunda dan tutup kamera aktif.
+    serial++; stopCamera(); clearPreview();
+    open.hidden = false;
+    file.click();
+  });
+  file.addEventListener('change', () => {
+    if (saving || !el('consent').checked || !requireFresh()) return;
+    const selected = file.files && file.files[0];
+    if (!selected) return;
+    if (!selected.size || selected.size > 8 * 1024 * 1024 ||
+        (selected.type && selected.type !== 'image/jpeg') ||
+        (!selected.type && !/\.jpe?g$/i.test(selected.name))) {
+      clearPreview();
+      status('Pilih foto JPEG yang valid dan tidak lebih dari 8 MB.');
+      return;
+    }
+    captured = selected;
+    previewUrl = URL.createObjectURL(selected);
+    preview.src = previewUrl;
+    preview.hidden = false;
+    save.hidden = false;
+    status('Foto unggahan siap. Lokasi yang disimpan adalah lokasi perangkat saat ini, bukan lokasi foto.');
+  });
   snap.addEventListener('click', () => {
     if (!stream || saving || !requireFresh()) return;
     if (!video.videoWidth || !video.videoHeight) { status('Kamera belum siap. Tunggu sebentar lalu coba lagi.'); return; }
@@ -130,7 +159,7 @@
     event.preventDefault();
     if (saving || !captured || !el('consent').checked || !requireFresh()) return;
     saving = true;
-    save.disabled = true; retake.disabled = true; locate.disabled = true;
+    save.disabled = true; retake.disabled = true; locate.disabled = true; open.disabled = true; upload.disabled = true;
     const data = new FormData(form);
     data.set('latitude', position.latitude.toFixed(7));
     data.set('longitude', position.longitude.toFixed(7));
@@ -143,11 +172,12 @@
       if (!response.ok || !body.ok) {
         if (response.status >= 500) throw new Error('uncertain');
         status(body.message || 'Data ditolak. Periksa sesi dan coba lagi.');
-        saving = false; save.disabled = false; retake.disabled = false; locate.disabled = false;
+        saving = false; save.disabled = false; retake.disabled = false; locate.disabled = false; open.disabled = false; upload.disabled = false;
         return;
       }
       const result = body.result;
       clearPreview(); position = null;
+      open.hidden = true; upload.hidden = true;
       locate.hidden = false; locate.disabled = false;
       el('result-coordinates').textContent = `Lokasi perangkat: ${result.latitude}, ${result.longitude}`;
       el('address-area').hidden = !result.address;
@@ -157,17 +187,22 @@
       el('result').hidden = false;
       el('location').hidden = true;
       status('Bukti tes tersimpan.');
-      saving = false; save.disabled = false; retake.disabled = false;
+      saving = false; save.disabled = false; retake.disabled = false; open.disabled = false; upload.disabled = false;
     } catch (_) {
       // Respons bisa hilang setelah server menyimpan: jangan otomatis kirim ulang.
-      clearPreview(); position = null; open.hidden = true; el('location').hidden = true;
+      clearPreview(); position = null; open.hidden = true; upload.hidden = true; el('location').hidden = true;
       status('Status penyimpanan tidak dapat dipastikan. Periksa riwayat sebelum mencoba lagi agar tidak membuat data ganda.');
-      locate.hidden = false; locate.disabled = false; saving = false; save.disabled = false; retake.disabled = false;
+      locate.hidden = false; locate.disabled = false; saving = false; save.disabled = false; retake.disabled = false; open.disabled = false; upload.disabled = false;
     }
   });
   el('consent').addEventListener('change', () => { if (!el('consent').checked && !saving) { reset(); status('Persetujuan dibatalkan.'); } });
   window.addEventListener('pagehide', () => { serial++; stopCamera(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !saving && (stream || position)) { reset(); status('Kamera dihentikan. Minta lokasi kembali setelah kembali ke halaman.'); }
+    // Pemilih berkas sistem dapat menyembunyikan halaman; jangan buang lokasi/foto.
+    // Kamera aktif atau permintaan kamera tertunda tetap dihentikan untuk privasi.
+    if (document.hidden && !saving && (stream || open.disabled)) {
+      serial++; stopCamera(); open.disabled = false; open.hidden = false;
+      status('Kamera dihentikan. Buka kembali atau unggah foto.');
+    }
   });
 })();

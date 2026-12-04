@@ -3,7 +3,7 @@ const assert = require('assert');
 const { JSDOM } = require('jsdom');
 
 const source = fs.readFileSync('public/assets/js/geocoding-camera.js', 'utf8');
-const html = `<form id="geo-capture-form" action="/?page=admin&tab=geocoding"><input name="_token" value="csrf"><input name="action" value="geocoding_test"><input id="geo-consent" name="consent" value="1" type="checkbox"><p id="geo-status"></p><button type="button" id="geo-locate"></button><p id="geo-location" hidden></p><button type="button" id="geo-open" hidden></button><video id="geo-video" hidden></video><canvas id="geo-canvas" hidden></canvas><img id="geo-preview" hidden><button type="button" id="geo-snap" hidden></button><button type="button" id="geo-retake" hidden></button><button type="submit" id="geo-save" hidden></button><section id="geo-result" hidden><p id="geo-result-coordinates"></p><div id="geo-address-area" hidden><p id="geo-address"></p></div><p id="geo-warning" hidden></p></section></form>`;
+const html = `<form id="geo-capture-form" action="/?page=admin&tab=geocoding"><input name="_token" value="csrf"><input name="action" value="geocoding_test"><input id="geo-consent" name="consent" value="1" type="checkbox"><p id="geo-status"></p><button type="button" id="geo-locate"></button><p id="geo-location" hidden></p><button type="button" id="geo-open" hidden></button><button type="button" id="geo-upload" hidden></button><input type="file" id="geo-file" hidden><video id="geo-video" hidden></video><canvas id="geo-canvas" hidden></canvas><img id="geo-preview" hidden><button type="button" id="geo-snap" hidden></button><button type="button" id="geo-retake" hidden></button><button type="submit" id="geo-save" hidden></button><section id="geo-result" hidden><p id="geo-result-coordinates"></p><div id="geo-address-area" hidden><p id="geo-address"></p></div><p id="geo-warning" hidden></p></section></form>`;
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 async function test() {
@@ -56,4 +56,48 @@ async function test() {
   console.log('Tes alur izin lokasi, kamera, foto, dan simpan berhasil (jsdom).');
   dom.window.close();
 }
-test().catch(error => { console.error(error); process.exitCode = 1; });
+
+async function testUpload() {
+  const dom = new JSDOM(html, { url: 'https://saimed.test/?page=admin&tab=geocoding', runScripts: 'outside-only' });
+  const w = dom.window, doc = w.document, id = x => doc.getElementById('geo-' + x);
+  let gpsSuccess, gpsError, sent = null, chooserCalls = 0;
+  Object.defineProperty(w, 'isSecureContext', { value: true });
+  Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition(ok, error) { gpsSuccess = ok; gpsError = error; } } });
+  w.URL.createObjectURL = () => 'blob:upload'; w.URL.revokeObjectURL = () => {};
+  w.fetch = async (_url, options) => { sent = options.body; return { ok: true, status: 200, json: async () => ({ ok: true, result: { latitude: -6.2, longitude: 106.8, address: '', warning: 'Alamat belum tersedia' } }) }; };
+  id('file').click = () => { chooserCalls++; };
+  w.eval(source);
+  id('consent').checked = true;
+  id('locate').click(); gpsError({ code: 1 });
+  id('upload').click();
+  assert.strictEqual(chooserCalls, 0, 'upload unavailable if location denied');
+  id('locate').click(); gpsSuccess({ coords: { latitude: -6.2, longitude: 106.8, accuracy: 50 }, timestamp: Date.now() });
+  assert.strictEqual(id('upload').hidden, false, 'upload works without mediaDevices');
+  id('upload').click(); assert.strictEqual(chooserCalls, 1);
+  Object.defineProperty(doc, 'hidden', { value: true, configurable: true });
+  doc.dispatchEvent(new w.Event('visibilitychange'));
+  Object.defineProperty(doc, 'hidden', { value: false, configurable: true });
+  const select = f => { Object.defineProperty(id('file'), 'files', { value: [f], configurable: true }); id('file').dispatchEvent(new w.Event('change')); };
+  select(new w.File(['png'], 'foto.png', { type: 'image/png' }));
+  assert.strictEqual(id('save').hidden, true);
+  select(new w.File([new Uint8Array(8 * 1024 * 1024 + 1)], 'besar.jpg', { type: 'image/jpeg' }));
+  assert.strictEqual(id('save').hidden, true);
+  select(new w.File(['jpeg'], 'tes.jpg', { type: 'image/jpeg' }));
+  assert.strictEqual(id('save').hidden, false);
+  assert.match(id('status').textContent, /bukan lokasi foto/);
+  doc.getElementById('geo-capture-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+  await tick();
+  assert.strictEqual(sent.get('latitude'), '-6.2000000');
+  assert.strictEqual(sent.get('longitude'), '106.8000000');
+  assert.strictEqual(sent.get('photo').size, 4);
+  assert.strictEqual(id('warning').textContent, 'Alamat belum tersedia');
+  assert.strictEqual(id('upload').hidden, true);
+  id('locate').click(); gpsSuccess({ coords: { latitude: -6.2, longitude: 106.8, accuracy: 50 }, timestamp: Date.now() });
+  id('consent').checked = false; id('consent').dispatchEvent(new w.Event('change'));
+  assert.strictEqual(id('upload').hidden, true, 'withdrawing consent clears upload flow');
+  id('upload').click();
+  assert.strictEqual(chooserCalls, 1);
+  dom.window.close();
+  console.log('Tes unggah foto tanpa kamera dan validasi berhasil (jsdom).');
+}
+test().then(testUpload).catch(error => { console.error(error); process.exitCode = 1; });
