@@ -723,3 +723,7 @@
 .dashboard .geo-status, .dashboard .geo-location { margin: 0; color: #496a7c; font-size: 13px; line-height: 1.6; }
 .dashboard .geo-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .dashboard .geo-google-result { max-width: 700px; }
+.dashboard .geo-address-form { min-width: 220px; }
+.dashboard .geo-address-status { margin: 6px 0; color: #5e7886; font-size: 12px; line-height: 1.5; }
+.dashboard .geo-history-result { margin-top: 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.dashboard .geo-history-result[hidden] { display: none; }

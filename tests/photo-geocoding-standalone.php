@@ -31,9 +31,12 @@ namespace {
     class StubDatabase {
         public string $sql = '';
         public array $params = [];
+        public ?array $row = null;
         public function query(string $sql): void {}
         public function prepare(string $sql): self { $this->sql = $sql; return $this; }
         public function execute(array $params): void { $this->params = $params; }
+        public function get_result(): self { return $this; }
+        public function fetch_assoc(): ?array { return $this->row; }
         public function close(): void {}
     }
     $database = new StubDatabase();
@@ -53,6 +56,12 @@ namespace {
         try { $service->save(new \Illuminate\Http\UploadedFile(__DIR__.'/fixtures/geocoding-no-gps.jpg'), $lat, $lng); throw new \RuntimeException('Invalid location accepted'); }
         catch (\InvalidArgumentException $e) { /* expected */ }
     }
+    $database->row = ['latitude' => '-6.2000000', 'longitude' => '106.8000000'];
+    $address = $service->addressForRecord(7);
+    if ($database->params !== [7] || !str_starts_with($database->sql, 'SELECT latitude, longitude') || $address['address'] !== 'Alamat demo' || \Illuminate\Support\Facades\Http::$query['latlng'] !== '-6.2000000,106.8000000') throw new \RuntimeException('Lookup alamat tidak sesuai data tersimpan');
+    $database->row = null;
+    \Illuminate\Support\Facades\Http::$query = [];
+    if ($service->addressForRecord(999) !== null || \Illuminate\Support\Facades\Http::$query !== []) throw new \RuntimeException('Record tidak ada tidak boleh memanggil Google');
     \Illuminate\Support\Facades\Http::$status = 'REQUEST_DENIED';
     $result = $service->save(new \Illuminate\Http\UploadedFile(__DIR__.'/fixtures/geocoding-no-gps.jpg'), '-6.2', '106.8');
     if ($result['address'] !== '' || $result['warning'] === '') throw new \RuntimeException('Google failure must not prevent saving');

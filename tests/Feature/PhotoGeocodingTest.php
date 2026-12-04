@@ -96,6 +96,60 @@ final class PhotoGeocodingTest extends TestCase
             ->assertStatus(422)->assertJsonPath('ok', false);
     }
 
+    public function test_address_lookup_requires_super_admin(): void
+    {
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldNotReceive('addressForRecord');
+        $this->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '1'])->assertUnauthorized();
+        $this->grant('Admin');
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])
+            ->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '1'])->assertForbidden();
+    }
+
+    public function test_super_admin_can_fetch_address_temporarily_for_record(): void
+    {
+        $this->grant();
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldReceive('addressForRecord')->once()->with(7)->andReturn(['address' => 'Alamat Uji', 'location_type' => 'ROOFTOP']);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])
+            ->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '7', 'latitude' => '0', 'longitude' => '0'])
+            ->assertOk()->assertJsonPath('address', 'Alamat Uji')->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSessionMissing('address');
+    }
+
+    public function test_address_lookup_rejects_bad_and_missing_ids(): void
+    {
+        $this->grant();
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldReceive('addressForRecord')->once()->with(999)->andReturn(null);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])
+            ->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => 'not-valid'])->assertStatus(422);
+        $this->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '999'])->assertNotFound();
+    }
+
+    public function test_address_lookup_is_rate_limited(): void
+    {
+        $this->grant();
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldNotReceive('addressForRecord');
+        $key = 'geocoding-address:'.hash('sha256', '5');
+        for ($i = 0; $i < 30; $i++) \Illuminate\Support\Facades\RateLimiter::hit($key, 60);
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])
+            ->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '1'])
+            ->assertStatus(429)->assertHeader('Cache-Control', 'no-store, private');
+        \Illuminate\Support\Facades\RateLimiter::clear($key);
+    }
+
+    public function test_address_lookup_handles_google_failure_safely(): void
+    {
+        $this->grant();
+        $service = $this->mock(PhotoGeocoding::class);
+        $service->shouldReceive('addressForRecord')->once()->with(1)->andThrow(new GeocodingException('Alamat tidak tersedia.'));
+        $this->withSession(['sso_token' => 'valid.jwt', 'sso_last' => time()])
+            ->postJson('/?page=admin&tab=geocoding', ['action' => 'geocoding_address', 'id' => '1'])
+            ->assertStatus(422)->assertJsonPath('message', 'Alamat tidak tersedia.')->assertHeader('Cache-Control', 'no-store, private');
+    }
+
     public function test_authorized_photo_response_is_private(): void
     {
         $this->grant();

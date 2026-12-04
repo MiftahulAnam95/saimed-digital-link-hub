@@ -4,7 +4,8 @@
   "scripts": {
     "test:dashboard-links": "node tests/dashboard-links.js && node tests/dashboard-links-dom.js",
     "test:dashboard-activity": "node tests/dashboard-activity-dom.js",
-    "test:geocoding-camera": "node tests/geocoding-camera-dom.js"
+    "test:geocoding-camera": "node tests/geocoding-camera-dom.js",
+    "test:geocoding-history": "node tests/geocoding-history-dom.js"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

@@ -74,6 +74,26 @@ final class AdminController extends Controller
         }
         if ($request->isMethod('POST')) {
             $action = (string) $request->input('action', '');
+            if ($action === 'geocoding_address') {
+                $headers = ['Cache-Control' => 'no-store, private', 'X-Content-Type-Options' => 'nosniff'];
+                $id = $request->input('id');
+                if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,9}$/D', $id)) {
+                    return response()->json(['ok' => false, 'message' => 'Data tes tidak valid.'], 422, $headers);
+                }
+                try {
+                    $limitKey = 'geocoding-address:'.hash('sha256', $result['user_id']);
+                    if (RateLimiter::tooManyAttempts($limitKey, 30)) return response()->json(['ok' => false, 'message' => 'Terlalu banyak permintaan. Coba lagi dalam satu menit.'], 429, $headers);
+                    RateLimiter::hit($limitKey, 60);
+                    $address = app(PhotoGeocoding::class)->addressForRecord((int) $id);
+                    if ($address === null) return response()->json(['ok' => false, 'message' => 'Data tes tidak ditemukan.'], 404, $headers);
+                    // Tidak disimpan pada database, sesi, atau log.
+                    return response()->json(['ok' => true, 'address' => $address['address']], 200, $headers);
+                } catch (GeocodingException $e) {
+                    return response()->json(['ok' => false, 'message' => $e->getMessage()], 422, $headers);
+                } catch (Throwable $e) {
+                    return response()->json(['ok' => false, 'message' => 'Alamat belum dapat dimuat. Periksa koneksi dan konfigurasi server.'], 503, $headers);
+                }
+            }
             if ($action === 'geocoding_test' || $action === 'geocoding_delete') {
                 try {
                     if ($action === 'geocoding_delete') {

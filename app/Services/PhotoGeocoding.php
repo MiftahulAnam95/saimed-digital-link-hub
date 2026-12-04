@@ -92,6 +92,17 @@ class PhotoGeocoding
         return $rows;
     }
 
+    /** Reverse geocoding hanya untuk koordinat yang sudah ada di database. */
+    public function addressForRecord(int $id): ?array
+    {
+        $stmt = db()->prepare('SELECT latitude, longitude FROM geocoding_photo_tests WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$row) return null;
+        return $this->reverse((float) $row['latitude'], (float) $row['longitude']);
+    }
+
     public function delete(int $id): void
     {
         $path = $this->imagePath($id);
