@@ -9,7 +9,9 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 async function test() {
   const dom = new JSDOM(html, { url: 'https://saimed.test/?page=admin&tab=geocoding', runScripts: 'outside-only' });
   const w = dom.window, doc = w.document, id = x => doc.getElementById('geo-' + x);
-  let gpsSuccess, gpsError, cameraCalls = 0, stopCalls = 0, sent = null, denyCamera = false;
+  let gpsSuccess, gpsError, cameraCalls = 0, stopCalls = 0, sent = null, requestUrl = null, denyCamera = false;
+  // Reproduce browser named-property clobbering by the input named action.
+  Object.defineProperty(doc.getElementById('geo-capture-form'), 'action', { value: doc.querySelector('input[name=action]') });
   Object.defineProperty(w, 'isSecureContext', { value: true });
   Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition(ok, err, options) { gpsSuccess = ok; gpsError = err; assert.strictEqual(options.maximumAge, 0); } } });
   Object.defineProperty(w.navigator, 'mediaDevices', { value: { getUserMedia: async () => { cameraCalls++; if (denyCamera) throw new Error('denied'); return { getTracks: () => [{ stop: () => { stopCalls++; } }] }; } } });
@@ -19,7 +21,7 @@ async function test() {
   id('canvas').getContext = () => ({ drawImage() {} });
   id('canvas').toBlob = callback => callback(new w.Blob(['jpeg'], { type: 'image/jpeg' }));
   w.URL.createObjectURL = () => 'blob:demo'; w.URL.revokeObjectURL = () => {};
-  w.fetch = async (url, options) => { sent = options.body; return { ok: true, status: 200, json: async () => ({ ok: true, result: { latitude: -6.2, longitude: 106.8, address: '<b>Alamat</b>', warning: '' } }) }; };
+  w.fetch = async (url, options) => { requestUrl = url; sent = options.body; return { ok: true, status: 200, json: async () => ({ ok: true, result: { latitude: -6.2, longitude: 106.8, address: '<b>Alamat</b>', warning: '' } }) }; };
   w.eval(source);
   id('locate').click();
   assert.match(id('status').textContent, /persetujuan/);
@@ -47,6 +49,7 @@ async function test() {
   assert.strictEqual(id('save').hidden, false);
   doc.getElementById('geo-capture-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
   await tick();
+  assert.strictEqual(requestUrl, '/?page=admin&tab=geocoding', 'POST must use the form action attribute, not the named input');
   assert.strictEqual(sent.get('latitude'), '-6.2000000');
   assert.strictEqual(sent.get('longitude'), '106.8000000');
   assert.strictEqual(sent.get('photo').name, 'bukti-kirim.jpg');
@@ -60,11 +63,12 @@ async function test() {
 async function testUpload() {
   const dom = new JSDOM(html, { url: 'https://saimed.test/?page=admin&tab=geocoding', runScripts: 'outside-only' });
   const w = dom.window, doc = w.document, id = x => doc.getElementById('geo-' + x);
-  let gpsSuccess, gpsError, sent = null, chooserCalls = 0;
+  let gpsSuccess, gpsError, sent = null, requestUrl = null, chooserCalls = 0;
+  Object.defineProperty(doc.getElementById('geo-capture-form'), 'action', { value: doc.querySelector('input[name=action]') });
   Object.defineProperty(w, 'isSecureContext', { value: true });
   Object.defineProperty(w.navigator, 'geolocation', { value: { getCurrentPosition(ok, error) { gpsSuccess = ok; gpsError = error; } } });
   w.URL.createObjectURL = () => 'blob:upload'; w.URL.revokeObjectURL = () => {};
-  w.fetch = async (_url, options) => { sent = options.body; return { ok: true, status: 200, json: async () => ({ ok: true, result: { latitude: -6.2, longitude: 106.8, address: '', warning: 'Alamat belum tersedia' } }) }; };
+  w.fetch = async (url, options) => { requestUrl = url; sent = options.body; return { ok: true, status: 200, json: async () => ({ ok: true, result: { latitude: -6.2, longitude: 106.8, address: '', warning: 'Alamat belum tersedia' } }) }; };
   id('file').click = () => { chooserCalls++; };
   w.eval(source);
   id('consent').checked = true;
@@ -87,6 +91,7 @@ async function testUpload() {
   assert.match(id('status').textContent, /bukan lokasi foto/);
   doc.getElementById('geo-capture-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
   await tick();
+  assert.strictEqual(requestUrl, '/?page=admin&tab=geocoding', 'upload must POST to the form action attribute');
   assert.strictEqual(sent.get('latitude'), '-6.2000000');
   assert.strictEqual(sent.get('longitude'), '106.8000000');
   assert.strictEqual(sent.get('photo').size, 4);

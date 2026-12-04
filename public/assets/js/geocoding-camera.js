@@ -166,7 +166,10 @@
     data.set('photo', captured, 'bukti-kirim.jpg');
     status('Menyimpan foto dan lokasi…');
     try {
-      const response = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+      // Input bernama "action" dapat menutupi properti form.action pada browser.
+      const actionUrl = form.getAttribute('action');
+      if (!actionUrl) throw new Error('missing form action');
+      const response = await fetch(actionUrl, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' });
       let body;
       try { body = await response.json(); } catch (_) { throw new Error('uncertain'); }
       if (!response.ok || !body.ok) {
