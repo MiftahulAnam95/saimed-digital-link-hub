@@ -42,7 +42,7 @@
     </form>
     <div class="geo-history">
         <h3>Riwayat tes</h3>
-        <p>Menampilkan hingga 50 tes per halaman. Klik Lihat alamat untuk meminta perkiraan alamat dari Google. Alamat tidak disimpan dan dapat berbeda dari lokasi sebenarnya. Permintaan dapat menggunakan kuota Google. Data tes versi sebelumnya mungkin menggunakan lokasi EXIF foto.</p>
+        <p>Menampilkan hingga 50 tes per halaman. Lihat alamat meminta perkiraan alamat dari Google dan dapat menggunakan kuota API; alamat tidak disimpan. Lihat di Google Maps membuka peta di tab baru dan mengirim koordinat ke Google. Keduanya hanya perkiraan. Data tes versi sebelumnya mungkin menggunakan lokasi EXIF foto.</p>
         <noscript><p>Lihat alamat memerlukan JavaScript.</p></noscript>
         <?php if (!$geocodingTests): ?>
             <p>Belum ada data tes.</p>
@@ -52,10 +52,25 @@
                     <thead><tr><th>Foto</th><th>Waktu (WIB)</th><th>Perkiraan alamat</th><th>Aksi</th></tr></thead>
                     <tbody>
                     <?php foreach ($geocodingTests as $test): ?>
+                        <?php
+                        $lat = $test['latitude'] ?? null;
+                        $lng = $test['longitude'] ?? null;
+                        $validMapCoordinates = is_numeric($lat) && is_numeric($lng)
+                            && is_finite((float) $lat) && is_finite((float) $lng)
+                            && abs((float) $lat) <= 90 && abs((float) $lng) <= 180;
+                        $mapsUrl = $validMapCoordinates
+                            ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(sprintf('%.7F,%.7F', (float) $lat, (float) $lng))
+                            : null;
+                        ?>
                         <tr>
                             <td><a href="?page=admin&amp;tab=geocoding&amp;photo=<?= (int) $test['id'] ?>" target="_blank" rel="noopener">Lihat foto</a></td>
                             <td><?= h(dashboard_wib($test['created_at'] ?? null, 'd M Y H:i')) ?></td>
                             <td>
+                                <?php if ($mapsUrl !== null): ?>
+                                    <a class="button geo-map-link" href="<?= h($mapsUrl) ?>" target="_blank" rel="noopener noreferrer" aria-label="Lihat lokasi tes <?= (int) $test['id'] ?> di Google Maps (tab baru)">Lihat di Google Maps ↗</a>
+                                <?php else: ?>
+                                    <p>Koordinat tidak tersedia.</p>
+                                <?php endif; ?>
                                 <form class="geo-address-form" method="post" action="?page=admin&amp;tab=geocoding">
                                     <?php token_input(); ?>
                                     <input type="hidden" name="action" value="geocoding_address">

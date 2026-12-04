@@ -727,3 +727,4 @@
 .dashboard .geo-address-status { margin: 6px 0; color: #5e7886; font-size: 12px; line-height: 1.5; }
 .dashboard .geo-history-result { margin-top: 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
 .dashboard .geo-history-result[hidden] { display: none; }
+.dashboard .geo-table a.geo-map-link { display: inline-flex; align-items: center; margin-bottom: 10px; color: #08704b; text-decoration: none; white-space: nowrap; }
