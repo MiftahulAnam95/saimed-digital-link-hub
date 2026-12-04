@@ -1,16 +1,16 @@
 <section class="panel geo-panel" aria-labelledby="geo-title">
     <div class="activity-heading">
         <p class="activity-eyebrow">SIMULASI SUPER ADMIN</p>
-        <h2 id="geo-title">Tes bukti kirim dengan kamera</h2>
-        <p>Berikan izin lokasi, buka kamera, lalu ambil dan simpan foto beserta lokasi perangkat.</p>
+        <h2 id="geo-title">Tes bukti kirim dengan foto</h2>
+        <p>Berikan izin lokasi, lalu ambil foto dengan kamera atau unggah foto JPEG dari perangkat.</p>
     </div>
     <div class="geo-information">
-        Lokasi diambil dari browser sebelum kamera dibuka, bukan dari EXIF foto. Lokasi dan alamat hanya perkiraan; kamera atau lokasi perangkat dapat dimanipulasi dan tidak membuktikan bahwa barang terkirim.
+        Lokasi diambil dari browser saat tes, bukan dari EXIF foto. Foto yang diunggah bisa diambil di tempat atau waktu lain; lokasi yang tersimpan tidak membuktikan lokasi foto maupun pengiriman.
     </div>
     <?php if ($geocodingUnavailable): ?>
         <p class="notice error">Tabel tes belum tersedia. Minta administrator menjalankan migrasi khusus setelah backup.</p>
     <?php endif; ?>
-    <noscript><p class="notice error">JavaScript diperlukan untuk meminta izin lokasi dan kamera.</p></noscript>
+    <noscript><p class="notice error">JavaScript diperlukan untuk meminta lokasi dan memilih atau mengambil foto.</p></noscript>
     <form id="geo-capture-form" class="geo-form" method="post" action="?page=admin&amp;tab=geocoding" enctype="multipart/form-data">
         <?php token_input(); ?>
         <input type="hidden" name="action" value="geocoding_test">
@@ -18,14 +18,19 @@
         <p id="geo-status" class="geo-status" role="status" aria-live="polite">Centang persetujuan dan minta lokasi untuk memulai.</p>
         <button class="button primary" type="button" id="geo-locate">1. Minta lokasi</button>
         <p id="geo-location" class="geo-location" hidden></p>
-        <button class="button primary" type="button" id="geo-open" hidden>2. Buka kamera</button>
+        <div class="geo-buttons">
+            <button class="button primary" type="button" id="geo-open" hidden>2. Buka kamera</button>
+            <button class="button" type="button" id="geo-upload" hidden>2. Unggah foto JPEG</button>
+        </div>
+        <input id="geo-file" type="file" accept="image/jpeg,.jpg,.jpeg" hidden>
+        <p class="geo-status">Foto maksimal 8 MB. Foto unggahan tidak membuktikan lokasi atau waktu pengambilan.</p>
         <video id="geo-video" class="geo-camera" playsinline autoplay muted hidden aria-label="Pratinjau kamera"></video>
         <canvas id="geo-canvas" hidden></canvas>
         <img id="geo-preview" class="geo-camera" alt="Pratinjau foto bukti kirim" hidden>
         <div class="geo-buttons">
-            <button class="button primary" type="button" id="geo-snap" hidden>3. Ambil foto</button>
+            <button class="button primary" type="button" id="geo-snap" hidden>Ambil foto</button>
             <button class="button" type="button" id="geo-retake" hidden>Foto ulang</button>
-            <button class="button primary" type="submit" id="geo-save" hidden>4. Simpan bukti tes</button>
+            <button class="button primary" type="submit" id="geo-save" hidden>Simpan bukti tes</button>
         </div>
         <section id="geo-result" class="geo-google-result" hidden aria-live="polite">
             <strong>Foto dan lokasi berhasil disimpan</strong>

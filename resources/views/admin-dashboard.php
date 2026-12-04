@@ -47,7 +47,7 @@ $tabDescriptions = [
     'overview' => 'Pantau performa dan aktivitas digital SAIMED dalam satu tempat.',
     'links' => 'Atur tautan yang tampil di halaman publik SAIMED.',
     'activity' => 'Lihat riwayat kunjungan dan interaksi pengunjung.',
-    'geocoding' => 'Simulasi kamera dan lokasi perangkat untuk bukti kirim.',
+    'geocoding' => 'Simulasi foto dan lokasi perangkat untuk bukti kirim.',
 ];
 $tabIcons = [
     'overview' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
