@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Location | Live Tracking</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<style>
+[hidden]{display:none!important}:root{--ink:#16263b;--muted:#64748b;--line:#e1e7ef;--blue:#2258b7;--bg:#f3f6fa}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif} .shell{max-width:1180px;margin:auto;padding:28px 18px 40px} .topline{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--blue)} h1{font-weight:750;letter-spacing:-.045em} .panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #16263b08} .metric{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:88px} .metric-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700} .metric-value{font-size:1.25rem;font-weight:720;font-variant-numeric:tabular-nums;overflow-wrap:anywhere} .muted{color:var(--muted)} .map-wrap{min-height:420px;height:100%;position:relative;background:#eaf0f6;border-radius:12px;overflow:hidden} .map-placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:28px;color:var(--muted)} #mapFrame{width:100%;height:100%;min-height:420px;border:0;position:absolute;inset:0} .status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:currentColor;margin-right:7px} .btn-primary{--bs-btn-bg:#2258b7;--bs-btn-border-color:#2258b7} .smallnote{font-size:.8rem} .table td,.table th{white-space:nowrap;font-size:.82rem} .table th{color:var(--muted);font-weight:650} .status{white-space:normal} @media(max-width:767px){.shell{padding-top:18px}.map-wrap,#mapFrame{min-height:340px}.metric-value{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div><div class="topline mb-2">Device location / Monitoring console</div><h1 class="h2 mb-1">Live Location Tracker V6</h1><p class="muted mb-0">Browser geolocation · Google Maps · IP intelligence · Desktop &amp; laptop</p></div>
+<span id="statusBadge" class="badge rounded-pill text-bg-secondary status px-3 py-2" role="status"><span class="status-dot"></span><span id="statusText">Standby</span></span>
+</header>
+<div class="row g-3">
+<div class="col-lg-5">
+<section class="panel p-3 p-md-4 h-100">
+<h2 class="h5 mb-1">Device location</h2><p class="muted small mb-3">Koordinat dari layanan lokasi browser / OS.</p>
+<div class="row g-2 mb-3">
+<div class="col-6"><div class="metric"><div class="metric-label">Latitude</div><div class="metric-value" id="lat">—</div></div></div>
+<div class="col-6"><div class="metric"><div class="metric-label">Longitude</div><div class="metric-value" id="lng">—</div></div></div>
+<div class="col-6"><div class="metric"><div class="metric-label">Accuracy radius</div><div class="metric-value" id="accuracy">—</div><div class="small muted" id="quality">Belum tersedia</div></div></div>
+<div class="col-6"><div class="metric"><div class="metric-label">Last update</div><div class="metric-value" id="lastTime">—</div><div class="small muted" id="lastDate">—</div></div></div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small muted">Izin browser</span><span class="badge text-bg-light border" id="permission">Memeriksa…</span></div>
+<div class="d-flex justify-content-between align-items-center mb-3"><span class="small muted">Secure context</span><span class="badge text-bg-light border" id="secure">—</span></div>
+<div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="highAccuracy" checked><label class="form-check-label small" for="highAccuracy">High accuracy mode</label></div>
+<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="showMap"><label class="form-check-label small" for="showMap">Tampilkan lokasi di Google Maps</label></div>
+<div class="d-grid gap-2"><button class="btn btn-primary" id="getBtn">Get Current Location</button><button class="btn btn-outline-primary" id="startBtn">Start Live Tracking</button><button class="btn btn-outline-danger" id="stopBtn" disabled>Stop Live Tracking</button></div>
+<div id="message" class="alert alert-light border small mt-3 mb-0" role="status">Tekan salah satu tombol untuk meminta izin lokasi. Jika peta aktif, koordinat dikirim ke Google Maps untuk ditampilkan. Saat lokasi dicatat, IP publik dan detail jaringan diambil melalui ipify, ipapi.co atau ipwho.is.</div>
+</section>
+</div>
+<div class="col-lg-7">
+<section class="panel p-3 p-md-4 h-100 d-flex flex-column">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 class="h5 mb-1">Google Maps</h2><div class="small muted">Penanda posisi terakhir yang diterima</div></div><a id="openMaps" class="btn btn-sm btn-outline-secondary disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open Google Maps ↗</a></div>
+<div class="map-wrap flex-grow-1"><div class="map-placeholder" id="placeholder"><div class="display-6 mb-2">◎</div><strong>Menunggu koordinat</strong><span class="small">Peta muncul setelah lokasi diterima dan peta diaktifkan.</span></div><iframe id="mapFrame" title="Google Maps lokasi perangkat" hidden referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="d-flex justify-content-between align-items-center gap-2 mt-3"><span class="small muted" id="mapInfo">Peta belum dimuat.</span><button id="copyBtn" class="btn btn-sm btn-outline-secondary" disabled>Copy coordinates</button></div>
+</section>
+</div>
+<div class="col-12"><section class="panel p-3 p-md-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 class="h5 mb-1">Device IP &amp; network</h2><p class="small muted mb-0">IP publik koneksi internet dan estimasi lokasi jaringan.</p></div><div class="d-flex gap-2"><button class="btn btn-sm btn-primary" id="getIPBtn">Get / Refresh IP</button><button class="btn btn-sm btn-outline-secondary" id="copyIPBtn" disabled>Copy IP</button></div></div>
+<div class="row g-2 mb-3">
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">Public IP</div><div class="metric-value" id="publicIP">—</div><div class="small muted" id="ipVersion">—</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">Network provider / ISP</div><div class="metric-value" id="ipOrg">—</div><div class="small muted" id="ipASN">—</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">IP-based location</div><div class="metric-value" id="ipCity">—</div><div class="small muted" id="ipRegion">—</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">Estimated IP geolocation</div><div class="metric-value" id="ipCoords">—</div><div class="small muted" id="ipTimezone">—</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">Device vs. IP distance</div><div class="metric-value" id="ipDistance">—</div><div class="small muted" id="ipDistanceNote">Menunggu kedua lokasi</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">IP last checked</div><div class="metric-value" id="ipTime">—</div><div class="small muted" id="ipSource">—</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">Local / LAN IP</div><div class="metric-value fs-6">Tidak tersedia</div><div class="small muted">Browser tidak menjamin akses IP privat</div></div></div>
+<div class="col-sm-6 col-lg-3"><div class="metric"><div class="metric-label">IP location map</div><a id="ipMaps" class="btn btn-sm btn-outline-secondary disabled mt-2" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open IP location ↗</a></div></div>
+</div>
+<p class="small muted mb-0">IP publik dapat merupakan IP router, NAT, VPN, atau proxy. Lokasi IP adalah estimasi, bukan posisi fisik perangkat. IP dan detail jaringan diperiksa otomatis saat lokasi dicatat atau saat tombol refresh ditekan. Tidak ada pemindaian jaringan lokal atau penyimpanan permanen.</p>
+</section></div>
+<div class="col-12"><section class="panel p-3 p-md-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><div><h2 class="h5 mb-1">Location history</h2><p class="small muted mb-0">Maksimal 100 pembaruan terakhir, hanya dalam memori halaman. IP dicatat per baris; waktu cek IP ditampilkan untuk membedakan data terbaru dan cache. ISP/ASN merupakan snapshot saat pencatatan.</p></div><button class="btn btn-sm btn-outline-secondary" id="clearBtn">Clear history</button></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Waktu perangkat</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>IP Address</th><th>ISP / ASN</th><th>Mode</th></tr></thead><tbody id="history"><tr><td colspan="7" class="muted text-center py-3">Belum ada data.</td></tr></tbody></table></div></section></div>
+</div>
+<footer class="smallnote muted mt-3">Tracking aktif hanya selama halaman dapat dijalankan browser. High accuracy mode tidak menjamin ketepatan lokasi. Browser dapat memakai Wi-Fi, GPS, IP atau layanan lokasi OS. Sumber sinyal tidak dilaporkan oleh API. Tidak ada penyimpanan permanen atau pengiriman ke server aplikasi. Peta opsional mengirim koordinat ke Google. Pengecekan IP menggunakan layanan pihak ketiga ketika pengguna meminta lokasi, memulai tracking, atau meminta refresh IP.</footer>
+</main>
+<script>
+'use strict';
+// Opsional: isi API key yang dibatasi untuk Maps Embed API dan HTTP referrer.
+// Jika kosong, peta memakai URL embed Google Maps tanpa key (bukan API resmi/terjamin).
+// Pengambilan koordinat tetap berfungsi meski peta gagal dimuat.
+const GOOGLE_MAPS_EMBED_KEY = '';
+const $ = id => document.getElementById(id);
+let watchId = null, operation = 0, mode = 'idle', latest = null, lastMap = null;
+let history = [], permissionStatus = null;
+const MAX_FIX_AGE=30000;
+
+const options = () => ({enableHighAccuracy: $('highAccuracy').checked, timeout: 20000, maximumAge: 0});
+const secure = window.isSecureContext;
+$('secure').textContent = secure ? 'Aktif' : 'Tidak aman';
+function status(text, color='secondary') { $('statusBadge').className = `badge rounded-pill text-bg-${color} status px-3 py-2`; $('statusText').textContent = text; }
+function message(text, color='light') { $('message').className = `alert alert-${color} border small mt-3 mb-0`; $('message').textContent = text; }
+function buttons() { const running = mode !== 'idle'; $('getBtn').disabled = running; $('startBtn').disabled = running; $('stopBtn').disabled = !running; $('highAccuracy').disabled = running;  }
+function permissionLabel(state) { $('permission').textContent = ({granted:'Diizinkan', denied:'Ditolak', prompt:'Perlu izin'})[state] || 'Tidak diketahui'; }
+async function checkPermission() { if (!navigator.permissions) {permissionLabel('unknown');return;} try {permissionStatus = await navigator.permissions.query({name:'geolocation'}); permissionLabel(permissionStatus.state); permissionStatus.onchange = () => { permissionLabel(permissionStatus.state); };} catch {permissionLabel('unknown');} }
+function supported() { if (!secure) {status('Secure context diperlukan','danger');message('Buka melalui HTTPS atau http://localhost, bukan HTTP biasa pada alamat IP LAN.','danger');return false;} if (!navigator.geolocation) {status('Tidak didukung','danger');message('Browser tidak mendukung Geolocation API.','danger');return false;} return true; }
+function endOperation() {operation++; if(watchId !== null) {navigator.geolocation.clearWatch(watchId);watchId=null;} mode='idle';buttons();}
+function quality(a) {return a<=20?'Sangat baik':a<=50?'Baik':a<=100?'Cukup':a<=500?'Rendah':'Sangat rendah';}
+function distance(a,b) {const rad = n=>n*Math.PI/180; const dlat=rad(b.lat-a.lat), dlng=rad(b.lng-a.lng); const h=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlng/2)**2; return 6371000*2*Math.asin(Math.sqrt(Math.min(1,h)));}
+function updateMap(force=false) {const frame=$('mapFrame');if(!latest || !$('showMap').checked) {frame.hidden=true;frame.removeAttribute('src');lastMap=null;$('placeholder').hidden=false;$('mapInfo').textContent=latest?'Peta dinonaktifkan.':'Peta belum dimuat.';return;}
+ const {lat,lng,accuracy}=latest; const zoom=accuracy<=50?18:accuracy<=200?16:accuracy<=1000?14:11;
+ if(!force && lastMap && distance(lastMap,latest)<Math.max(3,accuracy*0.05) && lastMap.zoom===zoom) {$('mapInfo').textContent='Peta tetap pada posisi terdekat; koordinat di panel selalu terbaru.';return;}
+ const q=`${lat},${lng}`;frame.src=GOOGLE_MAPS_EMBED_KEY ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(GOOGLE_MAPS_EMBED_KEY)}&q=${encodeURIComponent(q)}&zoom=${zoom}` : `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${zoom}&output=embed`;
+ frame.hidden=false;$('placeholder').hidden=true;lastMap={lat,lng,zoom};$('mapInfo').textContent='Peta diperbarui · Radius akurasi tercantum di panel.';
+}
+function renderHistory(){const body=$('history');body.replaceChildren();if(!history.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=7;td.className='muted text-center py-3';td.textContent='Belum ada data.';return;}for(const p of history){const tr=body.insertRow();for(const v of [new Date(p.timestamp).toLocaleString('id-ID'),p.lat.toFixed(7),p.lng.toFixed(7),`${Math.round(p.accuracy)} m`])tr.insertCell().textContent=v;const cell=tr.insertCell();cell.textContent=p.ip||p.ipStatus||'Belum tersedia';if(p.ipCheckedAt){const note=document.createElement('div');note.className='small muted';note.textContent='Cek: '+new Date(p.ipCheckedAt).toLocaleString('id-ID');cell.appendChild(note);}tr.insertCell().textContent=[p.org,p.asn].filter(Boolean).join(' / ')||'—';tr.insertCell().textContent=p.mode;}}
+function onPosition(p,token){if(token!==operation||mode==='idle')return;const {latitude:lat,longitude:lng,accuracy}=p.coords;const timestamp=p.timestamp;const now=Date.now();if(!validCoord(lat,lng)||!Number.isFinite(accuracy)||accuracy<=0||!Number.isFinite(timestamp)||now-timestamp>MAX_FIX_AGE||timestamp>now+1000){if(mode==='single')endOperation();status('Lokasi tidak valid','warning');message('Lokasi tidak valid atau terlalu lama. Coba ambil lokasi kembali.','warning');return;}const fix={lat,lng,accuracy,timestamp};permissionLabel('granted');if(mode==='single'){publishPosition(fix,'Single');endOperation();status('Lokasi diterima','success');message('Lokasi perangkat berhasil diambil.','success');}else{if(latest&&timestamp<=latest.timestamp)return;publishPosition(fix,'Live');status('Live tracking aktif','success');message('Memantau pembaruan lokasi dari browser. Frekuensi ditentukan browser dan OS.','success');}}
+function publishPosition(fix,label){const {lat,lng,accuracy}=fix;latest={...fix,mode:label};
+ $('lat').textContent=lat.toFixed(7);$('lng').textContent=lng.toFixed(7);$('accuracy').textContent=`${Math.round(accuracy)} m`;$('quality').textContent=quality(accuracy);
+ const t=new Date(fix.timestamp);$('lastTime').textContent=t.toLocaleTimeString('id-ID');$('lastDate').textContent=t.toLocaleDateString('id-ID');
+ $('copyBtn').disabled=false;const link=$('openMaps');link.href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;link.classList.remove('disabled');link.removeAttribute('aria-disabled');
+ history.unshift(latest);history=history.slice(0,100);recordHistoryIP(latest);renderHistory();updateMap();updateIPDistance();}
+function onError(error,token){if(token!==operation || mode==='idle')return;const info={1:'Izin lokasi ditolak. Aktifkan izin lokasi pada pengaturan browser dan sistem operasi.',2:'Lokasi tidak tersedia. Coba aktifkan layanan lokasi OS dan Wi-Fi.',3:'Waktu pengambilan lokasi habis. Coba lagi atau nonaktifkan High accuracy mode.'};const msg=info[error.code]||'Gagal mendapatkan lokasi.';if(error.code===1)permissionLabel('denied');if(error.code!==1&&mode==='live'){status('Menunggu lokasi','warning');message(msg+' Pengambilan masih aktif.'+(latest?' Data di layar merupakan lokasi terakhir.':''),'warning');}else{endOperation();status('Gagal mengambil lokasi','danger');message(msg+(latest?' Data di layar merupakan lokasi terakhir.':''),'danger');}}
+function begin(next){if(mode!=='idle'||!supported())return;mode=next;const token=++operation;buttons();status('Meminta lokasi','warning');message('Menunggu izin browser dan koordinat perangkat.','warning');try{const ok=p=>onPosition(p,token),fail=e=>onError(e,token);if(next==='single')navigator.geolocation.getCurrentPosition(ok,fail,options());else watchId=navigator.geolocation.watchPosition(ok,fail,options());}catch(e){endOperation();status('Gagal','danger');message('Permintaan lokasi tidak dapat dijalankan: '+e.message,'danger');}}
+$('getBtn').addEventListener('click',()=>begin('single'));$('startBtn').addEventListener('click',()=>begin('live'));$('stopBtn').addEventListener('click',()=>{endOperation();status('Dihentikan');message('Pemantauan dihentikan. Data yang tampil adalah lokasi terakhir.');});
+$('showMap').addEventListener('change',()=>updateMap(true));$('clearBtn').addEventListener('click',()=>{history=[];renderHistory();});$('copyBtn').addEventListener('click',async()=>{if(!latest)return;const value=`${latest.lat.toFixed(7)}, ${latest.lng.toFixed(7)}`;try{await navigator.clipboard.writeText(value);message('Koordinat berhasil disalin.','success');}catch{message('Clipboard tidak tersedia. Salin manual: '+value,'warning');}});
+window.addEventListener('pagehide',()=>{if(mode!=='idle'){endOperation();status('Dihentikan');message('Pemantauan dihentikan saat halaman ditinggalkan.');}});
+// Public IP lookup is independent of browser location permission.
+let ipData=null, ipBusy=false, ipLookup=null, lastIPAttempt=0;
+const IP_CACHE_MS=30000;
+const DETAIL_CACHE_MS=15*60*1000, DETAIL_RETRY_MS=120000;
+let detailCache=null, detailFailure=null;
+function refreshIP(force=false){
+ if(ipLookup)return ipLookup;
+ lastIPAttempt=Date.now();
+ ipLookup=performIPLookup(force).finally(()=>{ipLookup=null;});
+ return ipLookup;
+}
+async function recordHistoryIP(row){
+ const apply=d=>{row.ip=d?.ip||null;row.ipCheckedAt=d?.checkedAt||null;row.ipStatus=row.ip?'':'Tidak tersedia';row.org=d?.org||null;row.asn=d?.asn||null;if(history.includes(row))renderHistory();};
+ if(!ipLookup && ipData?.ip && Date.now()-ipData.checkedAt<IP_CACHE_MS){apply(ipData);return;}
+ if(!ipLookup && Date.now()-lastIPAttempt<IP_CACHE_MS){apply(null);return;}
+ row.ipStatus='Mengambil IP…';
+ try{await refreshIP();apply(ipData);}catch{apply(null);}
+}
+function ipMessage(text,color='light'){const el=$('ipSource');el.title=text;if(color==='danger'||color==='warning'){if(!ipData?.ip)el.textContent='IP tidak tersedia';else if(!ipData?.org||!ipData?.asn)el.textContent=(ipData.source||'IP')+' · Detail tidak lengkap';console.warn(text);}else if(color==='info'){el.textContent=text;}else{el.textContent=ipData?.source||'—';}}
+async function fetchJSON(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch(url,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw new Error(`HTTP ${response.status}`);return await response.json();}finally{clearTimeout(timer);}}
+function validIP(ip){return typeof ip==='string' && (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)&&ip.split('.').every(x=>Number(x)<=255) || ip.includes(':')&&/^[0-9a-f:.]+$/i.test(ip));}
+function validCoord(lat,lng){return typeof lat==='number'&&typeof lng==='number'&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;}
+function updateIPDistance(){if(!latest||!ipData||!validCoord(ipData.latitude,ipData.longitude)){$('ipDistance').textContent='—';$('ipDistanceNote').textContent='Menunggu kedua lokasi';return;}const meters=distance(latest,{lat:ipData.latitude,lng:ipData.longitude});$('ipDistance').textContent=meters<1000?`${Math.round(meters)} m`:`${(meters/1000).toFixed(2)} km`;$('ipDistanceNote').textContent='Selisih titik estimasi, bukan bukti VPN';}
+function renderIP(){const d=ipData||{};$('publicIP').textContent=d.ip||'—';$('ipVersion').textContent=d.ip?(d.ip.includes(':')?'IPv6':'IPv4'):'—';$('ipOrg').textContent=d.org||(d.ip?'Belum tersedia':'—');$('ipASN').textContent=d.asn||(d.ip?'ASN belum tersedia':'—');$('ipCity').textContent=d.city||'—';$('ipRegion').textContent=[d.region,d.country_name].filter(Boolean).join(', ')||'—';$('ipTimezone').textContent=d.timezone||'—';$('ipTime').textContent=d.checkedAt?new Date(d.checkedAt).toLocaleTimeString('id-ID'):'—';$('ipSource').textContent=d.source||'—';$('ipSource').removeAttribute('title');$('copyIPBtn').disabled=!d.ip;const link=$('ipMaps');if(validCoord(d.latitude,d.longitude)){$('ipCoords').textContent=`${d.latitude.toFixed(5)}, ${d.longitude.toFixed(5)}`;link.href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.latitude},${d.longitude}`)}`;link.classList.remove('disabled');link.removeAttribute('aria-disabled');}else{$('ipCoords').textContent='—';link.removeAttribute('href');link.classList.add('disabled');link.setAttribute('aria-disabled','true');}updateIPDistance();}
+function canonicalIP(ip){if(!validIP(ip))return null;try{return new URL('http://'+(ip.includes(':')?'['+ip+']':ip)).hostname.toLowerCase();}catch{return null;}}
+function sameIP(a,b){const x=canonicalIP(a);return !!x&&x===canonicalIP(b);}
+function errorText(e){return e.name==='AbortError'?'timeout':e instanceof TypeError?'network/CORS (lihat DevTools)':e.message||'unknown error';}
+function asnLabel(v){return v ? 'AS'+String(v).replace(/^AS/i,'') : null;}
+function normalizeDetails(d,provider,ip){
+ if(d.error||d.success===false)throw new Error(d.reason||d.message||'API error');
+ if(!canonicalIP(d.ip)||(ip&&!sameIP(d.ip,ip)))throw new Error('IP respons tidak cocok');
+ const out=provider==='ipapi.co'?{ip:d.ip,org:d.org,asn:asnLabel(d.asn),city:d.city,region:d.region,country_name:d.country_name,latitude:d.latitude,longitude:d.longitude,timezone:d.timezone}:{ip:d.ip,org:d.connection?.isp||d.connection?.org,asn:asnLabel(d.connection?.asn),city:d.city,region:d.region,country_name:d.country,latitude:d.latitude,longitude:d.longitude,timezone:d.timezone?.id};
+ return {...out,provider};
+}
+async function lookupDetails(ip){
+ const errors=[];let partial=null;
+ for(const [provider,url] of [['ipapi.co',ip?`https://ipapi.co/${encodeURIComponent(ip)}/json/`:'https://ipapi.co/json/'],['ipwho.is',ip?`https://ipwho.is/${encodeURIComponent(ip)}`:'https://ipwho.is/']]){
+  try{const d=normalizeDetails(await fetchJSON(url),provider,ip);if(d.org&&d.asn)return {data:d,errors};partial=partial||d;errors.push(provider+': ISP/ASN tidak lengkap');}
+  catch(e){errors.push(provider+': '+errorText(e));}
+ }
+ return {data:partial,errors};
+}
+async function performIPLookup(force=false){
+ if(ipBusy)return;ipBusy=true;$('getIPBtn').disabled=true;ipData=null;renderIP();ipMessage('Mengambil IP publik…','info');
+ try{
+  let ip=null, initialError='';
+  try{const res=await fetchJSON('https://api64.ipify.org?format=json');if(!canonicalIP(res.ip))throw new Error('Invalid IP');ip=res.ip;}
+  catch(e){initialError='ipify: '+errorText(e);}
+  const checkedAt=Date.now();
+  if(ip){ipData={ip,source:'ipify',checkedAt};renderIP();}
+  if(ip&&!force&&detailCache&&sameIP(detailCache.data.ip,ip)&&Date.now()-detailCache.at<DETAIL_CACHE_MS){ipData={...detailCache.data,ip,checkedAt,source:'ipify + '+detailCache.data.provider+' (detail cache)'};renderIP();ipMessage('IP diperbarui; detail ISP dari cache (15 menit).','success');return;}
+  if(ip&&!force&&detailFailure&&sameIP(detailFailure.ip,ip)&&Date.now()-detailFailure.at<DETAIL_RETRY_MS){if(detailFailure.data)ipData={...detailFailure.data,ip,checkedAt,source:'ipify + '+detailFailure.data.provider+' (detail parsial cache)'};renderIP();ipMessage('IP tersedia; detail belum lengkap. '+detailFailure.errors.join(' | ')+' · Coba otomatis setelah 2 menit atau refresh manual.','warning');return;}
+  ipMessage('Mengambil detail ISP / ASN…','info');
+  const result=await lookupDetails(ip);const d=result.data;
+  if(d){ipData={...d,ip:ip||d.ip,checkedAt:ip?checkedAt:Date.now(),source:(ip?'ipify + ':'')+d.provider};renderIP();}
+  if(d?.org&&d?.asn){detailCache={data:d,at:Date.now()};detailFailure=null;ipMessage('IP dan detail jaringan berhasil diambil melalui '+d.provider+'.'+(result.errors.length?' Provider sebelumnya: '+result.errors.join(' | '):''),'success');}
+  else{if(ipData?.ip)detailFailure={ip:ipData.ip,data:d,at:Date.now(),errors:result.errors};ipMessage((ipData?.ip?'IP tersedia, tetapi detail ISP/ASN tidak lengkap. ':'IP publik tidak tersedia. ')+[initialError,...result.errors].filter(Boolean).join(' | '),ipData?.ip?'warning':'danger');}
+ }catch(e){ipMessage('Gagal mendapatkan IP: '+errorText(e),'danger');}
+ finally{ipBusy=false;$('getIPBtn').disabled=false;}
+}
+$('getIPBtn').addEventListener('click',()=>refreshIP(true));$('copyIPBtn').addEventListener('click',async()=>{if(!ipData?.ip)return;try{await navigator.clipboard.writeText(ipData.ip);$('copyIPBtn').textContent='Copied';setTimeout(()=>{$('copyIPBtn').textContent='Copy IP';},1500);}catch{window.alert('Clipboard tidak tersedia. Salin manual: '+ipData.ip);}});
+
+checkPermission();buttons();if(!supported()){$('getBtn').disabled=true;$('startBtn').disabled=true;}
+</script>
+</body>
+</html>
