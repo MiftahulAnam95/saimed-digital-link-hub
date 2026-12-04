@@ -488,6 +488,9 @@ $metricIcons = [
 <script src="assets/js/dashboard-links.js?v=<?= h($linksScriptVersion) ?>" defer></script>
 <?php endif; ?>
 <?php if ($tab === 'activity'): ?><script src="assets/js/dashboard-activity.js?v=<?= h($activityScriptVersion) ?>" defer></script><?php endif; ?>
-<?php if ($tab === 'geocoding'): ?><?php $geoScript = public_path('assets/js/geocoding-camera.js'); ?><script src="assets/js/geocoding-camera.js?v=<?= h(is_readable($geoScript) ? substr(hash_file('sha256', $geoScript), 0, 12) : '') ?>" defer></script><?php endif; ?>
+<?php if ($tab === 'geocoding'): ?>
+<?php $geoScript = public_path('assets/js/geocoding-camera.js'); ?><script src="assets/js/geocoding-camera.js?v=<?= h(is_readable($geoScript) ? substr(hash_file('sha256', $geoScript), 0, 12) : '') ?>" defer></script>
+<?php $geoHistoryScript = public_path('assets/js/geocoding-history.js'); ?><script src="assets/js/geocoding-history.js?v=<?= h(is_readable($geoHistoryScript) ? substr(hash_file('sha256', $geoHistoryScript), 0, 12) : '') ?>" defer></script>
+<?php endif; ?>
 <script src="assets/js/dashboard-session.js?v=<?= h($dashboardScriptVersion) ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>
