@@ -8,12 +8,7 @@ use App\Services\SsoLoginIntent;
 use App\Services\LinkActions;
 use App\Services\AnalyticsExport;
 use App\Services\ProfilePhoto;
-use App\Services\PhotoGeocoding;
-use App\Services\GeocodingException;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
-use InvalidArgumentException;
-use Throwable;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AdminController extends Controller
@@ -64,67 +59,12 @@ final class AdminController extends Controller
         }
         $request->session()->put('sso_last', time());
         $tab = $request->query('tab', 'overview');
-        if (!in_array($tab, ['overview', 'links', 'activity', 'geocoding'], true)) $tab = 'overview';
-        if ($request->isMethod('GET') && $tab === 'geocoding' && $request->query->has('photo')) {
-            $id = $request->query('photo');
-            if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,9}$/D', $id)) abort(404);
-            try { $path = app(PhotoGeocoding::class)->imagePath((int) $id); } catch (Throwable $e) { abort(404); }
-            if (!$path) abort(404);
-            return response()->file($path, ['Content-Type' => 'image/jpeg', 'Content-Disposition' => 'inline', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "default-src 'none'; sandbox"]);
-        }
+        // Endpoint demo yang sudah dihapus tidak boleh menangani data lama.
+        if ($tab === 'geocoding') abort(404);
+        if (!in_array($tab, ['overview', 'links', 'activity'], true)) $tab = 'overview';
         if ($request->isMethod('POST')) {
             $action = (string) $request->input('action', '');
-            if ($action === 'geocoding_address') {
-                $headers = ['Cache-Control' => 'no-store, private', 'X-Content-Type-Options' => 'nosniff'];
-                $id = $request->input('id');
-                if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,9}$/D', $id)) {
-                    return response()->json(['ok' => false, 'message' => 'Data tes tidak valid.'], 422, $headers);
-                }
-                try {
-                    $limitKey = 'geocoding-address:'.hash('sha256', $result['user_id']);
-                    if (RateLimiter::tooManyAttempts($limitKey, 30)) return response()->json(['ok' => false, 'message' => 'Terlalu banyak permintaan. Coba lagi dalam satu menit.'], 429, $headers);
-                    RateLimiter::hit($limitKey, 60);
-                    $address = app(PhotoGeocoding::class)->addressForRecord((int) $id);
-                    if ($address === null) return response()->json(['ok' => false, 'message' => 'Data tes tidak ditemukan.'], 404, $headers);
-                    // Tidak disimpan pada database, sesi, atau log.
-                    return response()->json(['ok' => true, 'address' => $address['address']], 200, $headers);
-                } catch (GeocodingException $e) {
-                    return response()->json(['ok' => false, 'message' => $e->getMessage()], 422, $headers);
-                } catch (Throwable $e) {
-                    return response()->json(['ok' => false, 'message' => 'Alamat belum dapat dimuat. Periksa koneksi dan konfigurasi server.'], 503, $headers);
-                }
-            }
-            if ($action === 'geocoding_test' || $action === 'geocoding_delete') {
-                try {
-                    if ($action === 'geocoding_delete') {
-                        $id = $request->input('id');
-                        if (!is_string($id) || !preg_match('/^[1-9][0-9]{0,9}$/D', $id)) throw new InvalidArgumentException('Data tidak valid.');
-                        app(PhotoGeocoding::class)->delete((int) $id);
-                        $request->session()->flash('notice', 'Data tes berhasil dihapus.');
-                        $request->session()->flash('notice_type', 'success');
-                    } else {
-                        $limitKey = 'geocoding-test:'.hash('sha256', $result['user_id']);
-                        if (RateLimiter::tooManyAttempts($limitKey, 10)) throw new GeocodingException('Terlalu banyak percobaan. Coba lagi dalam satu menit.');
-                        RateLimiter::hit($limitKey, 60);
-                        if ($request->input('consent') !== '1') throw new InvalidArgumentException('Konfirmasi izin penggunaan foto dan pengiriman koordinat ke Google.');
-                        $photo = $request->file('photo');
-                        if (!$photo || is_array($photo)) throw new InvalidArgumentException('Ambil foto melalui kamera.');
-                        $geoResult = app(PhotoGeocoding::class)->save($photo, $request->input('latitude'), $request->input('longitude'));
-                        if ($request->expectsJson()) return response()->json(['ok' => true, 'result' => $geoResult])->header('Cache-Control', 'no-store, private');
-                        // Respons langsung, tanpa menyimpan hasil Google ke sesi atau database.
-                        return response()->view('geocoding-result', ['geoResult' => $geoResult])->header('Cache-Control', 'no-store, private')->header('Referrer-Policy', 'no-referrer');
-                    }
-                } catch (InvalidArgumentException|GeocodingException $e) {
-                    if ($request->expectsJson()) return response()->json(['ok' => false, 'message' => $e->getMessage()], 422)->header('Cache-Control', 'no-store, private');
-                    $request->session()->flash('notice', $e->getMessage());
-                    $request->session()->flash('notice_type', 'error');
-                } catch (Throwable $e) {
-                    if ($request->expectsJson()) return response()->json(['ok' => false, 'message' => 'Tes tidak dapat diselesaikan. Periksa konfigurasi dan coba lagi.'], 500)->header('Cache-Control', 'no-store, private');
-                    $request->session()->flash('notice', 'Tes tidak dapat diselesaikan. Periksa konfigurasi dan coba lagi.');
-                    $request->session()->flash('notice_type', 'error');
-                }
-                return redirect('?page=admin&tab=geocoding', 303);
-            }
+            if (in_array($action, ['geocoding_test', 'geocoding_delete', 'geocoding_address'], true)) abort(404);
             app(LinkActions::class)->run($request, $action);
             return redirect('?page=admin&tab=links', 303);
         }
@@ -135,18 +75,6 @@ final class AdminController extends Controller
         $notice = $request->session()->get('notice', '');
         $noticeType = $request->session()->get('notice_type', '');
         $requestedDays = $request->query('days', '7');
-        $geocodingTests = [];
-        $geocodingUnavailable = false;
-        $geoPageValue = $request->query('geo_page', '1');
-        $geoPage = is_string($geoPageValue) && preg_match('/^[1-9][0-9]{0,5}$/D', $geoPageValue) ? (int) $geoPageValue : 1;
-        $geoHasNext = false;
-        if ($tab === 'geocoding') {
-            try {
-                $rows = app(PhotoGeocoding::class)->recent(($geoPage - 1) * 50);
-                $geoHasNext = count($rows) > 50;
-                $geocodingTests = array_slice($rows, 0, 50);
-            } catch (Throwable $e) { $geocodingUnavailable = true; }
-        }
         require app_path('Support/admin-stats.php');
         return response()->view('admin-dashboard', get_defined_vars())->header('Cache-Control', 'no-store, private');
     }
