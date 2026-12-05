@@ -71,3 +71,13 @@ function dashboard_csv_row(array $event): array
     ];
     return array_map('dashboard_csv_cell', $row);
 }
+
+/** URL hanya dibentuk dari koordinat valid yang tersimpan, bukan dari alamat IP. */
+function dashboard_location_maps_url(mixed $latitude, mixed $longitude): ?string
+{
+    if (!is_numeric($latitude) || !is_numeric($longitude)) return null;
+    $lat = (float) $latitude;
+    $lng = (float) $longitude;
+    if (!is_finite($lat) || !is_finite($lng) || abs($lat) > 90 || abs($lng) > 180) return null;
+    return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(sprintf('%.7F,%.7F', $lat, $lng));
+}

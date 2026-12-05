@@ -61,3 +61,14 @@ function analytics_client_ip($address): ?string
 {
     return is_string($address) && filter_var($address, FILTER_VALIDATE_IP) !== false ? $address : null;
 }
+
+/** Data lokasi harus dikirim secara eksplisit dan hanya angka valid; jangan menebak dari IP. */
+function analytics_location(array $body): ?array
+{
+    if (($body['locationConsent'] ?? null) !== true || !is_array($body['location'] ?? null)) return null;
+    $latitude = $body['location']['latitude'] ?? null;
+    $longitude = $body['location']['longitude'] ?? null;
+    if ((!is_int($latitude) && !is_float($latitude)) || (!is_int($longitude) && !is_float($longitude))) return null;
+    if (!is_finite((float) $latitude) || !is_finite((float) $longitude) || abs($latitude) > 90 || abs($longitude) > 180) return null;
+    return ['latitude' => round((float) $latitude, 7), 'longitude' => round((float) $longitude, 7)];
+}

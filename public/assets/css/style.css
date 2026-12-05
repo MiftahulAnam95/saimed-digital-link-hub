@@ -1316,3 +1316,13 @@ th {
 @media (prefers-reduced-motion: reduce) {
   .maintenance-primary { transition: none; }
 }
+
+/* Lokasi pengunjung bersifat sukarela; jangan menghalangi tautan utama. */
+.visitor-location { margin: 28px 0 12px; padding: 16px; border: 1px solid #cadfd4; border-radius: 14px; background: #f7fbf8; color: #315447; font-size: 12px; line-height: 1.55; }
+.visitor-location h2 { margin: 0 0 6px; font-size: 14px; }
+.visitor-location p { margin: 7px 0; }
+.visitor-location-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.visitor-location-actions button { padding: 9px 12px; border: 1px solid #83b59f; border-radius: 9px; background: #fff; color: #0b6149; font-weight: 700; }
+.visitor-location-actions button:disabled { opacity: .6; cursor: wait; }
+.visitor-location-actions button:focus-visible { outline: 3px solid #5ba2b2; outline-offset: 2px; }
+.visitor-location-actions button[hidden] { display: none; }

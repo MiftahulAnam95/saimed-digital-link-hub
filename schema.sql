@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS analytics_events (
     target_label VARCHAR(180) NULL,
     visitor_id VARCHAR(120) NOT NULL,
     ip_address VARCHAR(45) NULL,
+    latitude DECIMAL(10,7) NULL,
+    longitude DECIMAL(10,7) NULL,
     path VARCHAR(240) NOT NULL DEFAULT '/',
     referrer TEXT NULL,
     user_agent TEXT NULL,
