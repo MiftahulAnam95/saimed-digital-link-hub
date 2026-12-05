@@ -67,7 +67,6 @@ require __DIR__ . '/includes/header.php';
     <div id="location-storage-warning" class="location-storage-warning" role="status" hidden></div>
     <div class="public-toast" role="status"></div>
 </main>
-<p class="location-disclosure">Lokasi perangkat saat masuk diperlukan dan disimpan bersama aktivitas untuk dilihat admin. Admin dapat membuka koordinat di Google Maps. Lokasi yang sama digunakan selama halaman ini terbuka dan mungkin tidak lagi akurat jika Anda berpindah. Data yang sudah dikirim tidak terhapus otomatis.</p>
 <?php $publicScript = public_path('assets/js/public.js'); ?>
 <script src="assets/js/public.js?v=<?= h(is_readable($publicScript) ? substr(hash_file('sha256', $publicScript), 0, 12) : '') ?>" defer></script>
 
