@@ -27,7 +27,7 @@
       ...locationData,
     });
     if (confirm) {
-      return fetch('?api=track', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body })
+      return fetch('?api=track', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body, keepalive: true })
         .then(async response => {
           const result = await response.json();
           if (!response.ok || result.tracked !== true) throw new Error('Lokasi tidak tersimpan');
@@ -54,13 +54,20 @@
   const warning = document.getElementById('location-storage-warning');
 
   function recordView() {
+    let shouldTrack = true;
     try {
       const last = Number(sessionStorage.getItem('saimed_last_view') || 0);
-      if (Date.now() - last > 1800000) {
-        track('view');
-        sessionStorage.setItem('saimed_last_view', Date.now());
+      shouldTrack = Date.now() - last > 1800000;
+      if (shouldTrack) sessionStorage.setItem('saimed_last_view', Date.now());
+    } catch { /* Tetap catat kunjungan jika sessionStorage tidak tersedia. */ }
+    if (!shouldTrack) return;
+    if (warning) warning.hidden = true;
+    track('view', {}, true).catch(() => {
+      if (warning) {
+        warning.hidden = false;
+        warning.textContent = 'Lokasi tersedia, tetapi penyimpanan kunjungan belum dapat dipastikan. Aktivitas mungkin tidak memiliki lokasi.';
       }
-    } catch { track('view'); }
+    });
   }
   function requestLocation() {
     if (!notice || !shell || !retry || !status || retry.disabled) return;
@@ -89,12 +96,6 @@
         notice.hidden = true;
         shell.removeAttribute('inert');
         recordView();
-        track('location_shared', { targetLabel: 'Lokasi saat masuk halaman' }, true).catch(() => {
-          if (warning) {
-            warning.hidden = false;
-            warning.textContent = 'Lokasi tersedia, tetapi penyimpanannya belum dapat dipastikan. Aktivitas mungkin tidak memiliki lokasi.';
-          }
-        });
       }, error => {
         if (request !== locationRequest) return;
         retry.disabled = false;
