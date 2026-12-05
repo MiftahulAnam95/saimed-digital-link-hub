@@ -448,11 +448,11 @@ $metricIcons = [
                     <h2>Log Aktivitas Pengunjung</h2>
                     <p>50 event terbaru · <?= h($periodLabel) ?></p>
                 </div>
-                <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti IP atau negara tidak tersedia. Negara merupakan perkiraan berdasarkan IP.</p>
+                <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti data tidak tersedia. Negara berdasarkan IP; lokasi berasal dari persetujuan pengunjung dan bersifat perkiraan. Membuka peta mengirim koordinat ke Google.</p>
                 <div class="activity-table-wrap" tabindex="0" role="region" aria-label="Tabel log aktivitas pengunjung; geser ke samping untuk melihat seluruh kolom">
                     <table id="activity-table" class="display activity-table">
                         <thead>
-                            <tr><th>Waktu (WIB)</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th></tr>
+                            <tr><th>Waktu (WIB)</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th><th>Alamat</th></tr>
                         </thead>
                         <tbody>
                             <?php $visitorCountry = app(\App\Services\VisitorCountry::class); ?>
@@ -464,6 +464,8 @@ $metricIcons = [
                                     <td><?= h($event['device']) ?></td>
                                     <td><?= h(($event['ip_address'] ?? '') ?: '—') ?></td>
                                     <td><?= h($visitorCountry->forIp($event['ip_address'] ?? null) ?? '—') ?></td>
+                                    <?php $mapUrl = dashboard_location_maps_url($event['latitude'] ?? null, $event['longitude'] ?? null); ?>
+                                    <td><?php if ($mapUrl !== null): ?><a class="button activity-map-link" href="<?= h($mapUrl) ?>" target="_blank" rel="noopener noreferrer" aria-label="Lihat lokasi aktivitas <?= (int) ($event['id'] ?? 0) ?> di Google Maps (tab baru)">Lihat di Google Maps ↗</a><?php else: ?>—<?php endif; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

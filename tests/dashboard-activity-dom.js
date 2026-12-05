@@ -9,10 +9,10 @@ const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const rows = Array.from({ length: 15 }, (_, i) => {
   const day = String(15 - i).padStart(2, '0');
-  return `<tr><td data-order="2026-01-${day} 00:00:00">${day} Jan 2026 07:00</td><td>view</td><td>Halaman ${15 - i}</td><td>Mobile</td><td>2001:db8::1</td><td>Indonesia</td></tr>`;
+  return `<tr><td data-order="2026-01-${day} 00:00:00">${day} Jan 2026 07:00</td><td>view</td><td>Halaman ${15 - i}</td><td>Mobile</td><td>2001:db8::1</td><td>Indonesia</td><td>—</td></tr>`;
 }).join('');
 function html(body, empty = '') {
-  return `<!doctype html><html><head><style>${read('public/assets/css/admin.css')}</style></head><body><div class="dashboard"><div class="activity-table-wrap" tabindex="0"><table id="activity-table" class="activity-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th></tr></thead><tbody>${body}</tbody></table>${empty}</div></div></body></html>`;
+  return `<!doctype html><html><head><style>${read('public/assets/css/admin.css')}</style></head><body><div class="dashboard"><div class="activity-table-wrap" tabindex="0"><table id="activity-table" class="activity-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th><th>Alamat</th></tr></thead><tbody>${body}</tbody></table>${empty}</div></div></body></html>`;
 }
 function windowFor(markup, libraries = true) {
   const dom = new JSDOM(markup, { runScripts: 'outside-only', url: 'http://localhost/' });
@@ -33,10 +33,10 @@ assert.equal(document.querySelector('.dt-search input').placeholder, 'Cari aktiv
 assert.equal(document.querySelector('.activity-table-wrap').classList.contains('is-enhanced'), true);
 assert.equal(document.querySelector('.dt-layout-table').getAttribute('tabindex'), '0');
 assert.equal(document.querySelector('.dt-layout-table').getAttribute('role'), 'region');
-// Keenam kolom mendapat lebar sendiri, termasuk colgroup yang dibuat DataTables.
+// Ketujuh kolom mendapat lebar sendiri, termasuk colgroup yang dibuat DataTables.
 const headers = [...document.querySelectorAll('#activity-table thead th')];
 const columns = [...document.querySelectorAll('#activity-table colgroup col')];
-const expectedWidths = ['17%', '14%', '22%', '12%', '20%', '15%'];
+const expectedWidths = ['15%', '12%', '17%', '10%', '16%', '12%', '18%'];
 assert.deepEqual(headers.map(cell => dom.window.getComputedStyle(cell).width), expectedWidths);
 assert.deepEqual(columns.map(cell => dom.window.getComputedStyle(cell).width), expectedWidths);
 assert.equal(expectedWidths.reduce((total, width) => total + parseInt(width, 10), 0), 100);
@@ -58,7 +58,7 @@ assert.equal(document.querySelectorAll('#activity-table tbody tr').length, 5);
 dom.window.close();
 
 // Tanggal yang melintasi tahun harus diurutkan menurut UTC, bukan label WIB.
-const boundary = windowFor(html('<tr><td data-order="2025-12-31 16:59:59">31 Dec 2025 23:59</td><td>view</td><td>A</td><td>Mobile</td><td>v1</td><td>—</td></tr><tr><td data-order="2025-12-31 17:00:00">01 Jan 2026 00:00</td><td>view</td><td>B</td><td>Mobile</td><td>v2</td><td>Japan</td></tr>'));
+const boundary = windowFor(html('<tr><td data-order="2025-12-31 16:59:59">31 Dec 2025 23:59</td><td>view</td><td>A</td><td>Mobile</td><td>v1</td><td>—</td><td>—</td></tr><tr><td data-order="2025-12-31 17:00:00">01 Jan 2026 00:00</td><td>view</td><td>B</td><td>Mobile</td><td>v2</td><td>Japan</td><td>—</td></tr>'));
 const boundaryTable = boundary.window.jQuery('#activity-table').DataTable();
 boundaryTable.order([0, 'asc']).draw();
 assert.match(boundary.window.document.querySelector('#activity-table tbody tr td').textContent, /31 Dec 2025 23:59/);

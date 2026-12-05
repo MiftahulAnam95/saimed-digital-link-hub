@@ -11,14 +11,28 @@
   } catch {
     visitor = 'anonymous';
   }
-  function track(eventType, extra = {}) {
+  // Izin hanya berlaku pada halaman ini; lokasi tidak disimpan di browser dan tidak ditebak dari IP.
+  let sharedLocation = null;
+  let locationRequest = 0;
+  function track(eventType, extra = {}, confirm = false) {
+    const locationData = sharedLocation && Date.now() >= sharedLocation.receivedAt && Date.now() - sharedLocation.receivedAt < 120000
+      ? { locationConsent: true, location: { latitude: sharedLocation.latitude, longitude: sharedLocation.longitude } }
+      : {};
     const body = JSON.stringify({
       eventType,
       visitorId: visitor,
       path: location.pathname,
       referrer: document.referrer,
       ...extra,
+      ...locationData,
     });
+    if (confirm) {
+      return fetch('?api=track', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body })
+        .then(async response => {
+          const result = await response.json();
+          if (!response.ok || result.tracked !== true) throw new Error('Lokasi tidak tersimpan');
+        });
+    }
     if (
       !navigator.sendBeacon ||
       !navigator.sendBeacon(
@@ -41,6 +55,55 @@
     }
   } catch {
     track('view');
+  }
+  const shareLocation = document.getElementById('visitor-location-share');
+  const stopLocation = document.getElementById('visitor-location-stop');
+  const locationStatus = document.getElementById('visitor-location-status');
+  if (shareLocation && stopLocation && locationStatus) {
+    shareLocation.addEventListener('click', () => {
+      sharedLocation = null;
+      stopLocation.hidden = false;
+      const request = ++locationRequest;
+      if (!window.isSecureContext || !navigator.geolocation) {
+        locationStatus.textContent = 'Lokasi tidak tersedia. Gunakan HTTPS atau localhost dan browser yang mendukung lokasi.';
+        return;
+      }
+      shareLocation.disabled = true;
+      locationStatus.textContent = 'Meminta izin lokasi…';
+      navigator.geolocation.getCurrentPosition(position => {
+        if (request !== locationRequest) return;
+        shareLocation.disabled = false;
+        const { latitude, longitude } = position.coords;
+        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180 || !Number.isFinite(position.timestamp) || Math.abs(Date.now() - position.timestamp) > 30000) {
+          locationStatus.textContent = 'Lokasi tidak valid atau terlalu lama. Coba kembali.';
+          return;
+        }
+        sharedLocation = { latitude, longitude, receivedAt: Date.now() };
+        shareLocation.disabled = true;
+        locationStatus.textContent = 'Mengirim lokasi…';
+        track('location_shared', { targetLabel: 'Pengunjung membagikan lokasi' }, true).then(() => {
+          if (request !== locationRequest) return;
+          shareLocation.disabled = false;
+          locationStatus.textContent = 'Lokasi tersimpan. Selama dua menit lokasi yang sama disertakan pada aktivitas berikutnya di halaman ini; Anda dapat menghentikannya.';
+        }).catch(() => {
+          if (request !== locationRequest) return;
+          sharedLocation = null;
+          shareLocation.disabled = false;
+          locationStatus.textContent = 'Status penyimpanan lokasi tidak dapat dipastikan. Berbagi lokasi untuk aktivitas berikutnya dihentikan.';
+        });
+      }, error => {
+        if (request !== locationRequest) return;
+        shareLocation.disabled = false;
+        locationStatus.textContent = error.code === 1 ? 'Izin lokasi ditolak; Anda tetap dapat menggunakan situs.' : 'Lokasi tidak tersedia. Anda tetap dapat menggunakan situs.';
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+    stopLocation.addEventListener('click', () => {
+      locationRequest++;
+      sharedLocation = null;
+      shareLocation.disabled = false;
+      stopLocation.hidden = true;
+      locationStatus.textContent = 'Berbagi lokasi dihentikan untuk aktivitas berikutnya. Data yang sudah dikirim tidak otomatis dihapus.';
+    });
   }
   document
     .querySelectorAll('.track-social')

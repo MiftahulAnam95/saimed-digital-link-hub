@@ -51,6 +51,16 @@ require __DIR__ . '/includes/header.php';
                 </article>
             <?php endforeach; ?>
         </section>
+
+        <section class="visitor-location" aria-labelledby="visitor-location-title">
+            <h2 id="visitor-location-title">Berbagi lokasi (opsional)</h2>
+            <p>Jika Anda setuju, lokasi perangkat akan disimpan bersama aktivitas dan dapat dilihat admin. Admin dapat membuka lokasi di Google Maps, yang menerima koordinat tersebut. Lokasi yang sama digunakan maksimal dua menit di halaman ini; Anda dapat menghentikan pengiriman kapan saja. Data yang sudah dikirim tidak otomatis dihapus.</p>
+            <div class="visitor-location-actions">
+                <button type="button" id="visitor-location-share">Bagikan lokasi</button>
+                <button type="button" id="visitor-location-stop" hidden>Hentikan berbagi lokasi</button>
+            </div>
+            <p id="visitor-location-status" role="status" aria-live="polite">Lokasi belum dibagikan. Anda tetap bisa menggunakan situs tanpa membagikannya.</p>
+        </section>
     </div>
 
     <footer class="public-footer">
@@ -59,6 +69,7 @@ require __DIR__ . '/includes/header.php';
     </footer>
     <div class="public-toast" role="status"></div>
 </main>
-<script src="assets/js/public.js" defer></script>
+<?php $publicScript = public_path('assets/js/public.js'); ?>
+<script src="assets/js/public.js?v=<?= h(is_readable($publicScript) ? substr(hash_file('sha256', $publicScript), 0, 12) : '') ?>" defer></script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
