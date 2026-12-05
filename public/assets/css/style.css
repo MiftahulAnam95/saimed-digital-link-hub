@@ -1317,12 +1317,13 @@ th {
   .maintenance-primary { transition: none; }
 }
 
-/* Lokasi pengunjung bersifat sukarela; jangan menghalangi tautan utama. */
-.visitor-location { margin: 28px 0 12px; padding: 16px; border: 1px solid #cadfd4; border-radius: 14px; background: #f7fbf8; color: #315447; font-size: 12px; line-height: 1.55; }
-.visitor-location h2 { margin: 0 0 6px; font-size: 14px; }
-.visitor-location p { margin: 7px 0; }
-.visitor-location-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.visitor-location-actions button { padding: 9px 12px; border: 1px solid #83b59f; border-radius: 9px; background: #fff; color: #0b6149; font-weight: 700; }
-.visitor-location-actions button:disabled { opacity: .6; cursor: wait; }
-.visitor-location-actions button:focus-visible { outline: 3px solid #5ba2b2; outline-offset: 2px; }
-.visitor-location-actions button[hidden] { display: none; }
+/* Izin lokasi diperlukan sebelum konten utama ditampilkan. */
+.public-shell[hidden], .location-gate[hidden], .location-storage-warning[hidden] { display: none !important; }
+.location-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.location-gate-card { max-width: 540px; padding: 26px; border: 1px solid #cadfd4; border-radius: 16px; background: #f7fbf8; color: #315447; line-height: 1.6; box-shadow: 0 12px 30px #173c2b1a; }
+.location-gate-card h1 { margin: 0 0 12px; color: #102a22; font-size: 22px; }
+.location-gate-card p { font-size: 14px; }
+.location-gate-card button { padding: 11px 16px; border: 1px solid #0b6149; border-radius: 10px; background: #0b6149; color: #fff; font-weight: 700; }
+.location-gate-card button:disabled { opacity: .6; cursor: wait; }
+.location-gate-card button:focus-visible { outline: 3px solid #5ba2b2; outline-offset: 2px; }
+.location-storage-warning { margin: 12px auto; max-width: 540px; padding: 12px; border-radius: 10px; background: #fff6df; color: #704e17; font-size: 13px; }
