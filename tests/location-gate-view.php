@@ -17,6 +17,6 @@ check(!str_contains($html, 'id="location-gate"'), 'Dedicated location gate must 
 check(str_contains($html, 'id="public-shell" class="public-shell" inert'), 'Main content must be visible but inactive initially');
 check(str_contains($html, 'id="location-retry"'), 'Location retry action is required');
 check(str_contains($html, 'Aktifkan JavaScript'), 'No-JavaScript fallback must be visible');
-check(str_contains($html, 'Google Maps') && str_contains($html, 'disimpan bersama aktivitas'), 'Location disclosure is required');
+check(!str_contains($html, 'class="location-disclosure"') && !str_contains($html, 'Lokasi perangkat saat masuk diperlukan'), 'Footer location disclosure must be removed');
 check(!str_contains($html, 'Berbagi lokasi (opsional)'), 'Optional location section must be removed');
 echo "Tes halaman utama tanpa halaman izin khusus berhasil.\n";
