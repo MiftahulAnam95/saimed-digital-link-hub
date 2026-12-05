@@ -1317,13 +1317,11 @@ th {
   .maintenance-primary { transition: none; }
 }
 
-/* Izin lokasi diperlukan sebelum konten utama ditampilkan. */
-.public-shell[hidden], .location-gate[hidden], .location-storage-warning[hidden] { display: none !important; }
-.location-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.location-gate-card { max-width: 540px; padding: 26px; border: 1px solid #cadfd4; border-radius: 16px; background: #f7fbf8; color: #315447; line-height: 1.6; box-shadow: 0 12px 30px #173c2b1a; }
-.location-gate-card h1 { margin: 0 0 12px; color: #102a22; font-size: 22px; }
-.location-gate-card p { font-size: 14px; }
-.location-gate-card button { padding: 11px 16px; border: 1px solid #0b6149; border-radius: 10px; background: #0b6149; color: #fff; font-weight: 700; }
-.location-gate-card button:disabled { opacity: .6; cursor: wait; }
-.location-gate-card button:focus-visible { outline: 3px solid #5ba2b2; outline-offset: 2px; }
+/* Halaman tetap terlihat saat browser meminta izin lokasi. */
+.location-notice[hidden], .location-storage-warning[hidden] { display: none !important; }
+.location-notice { max-width: 540px; margin: 16px auto; padding: 12px 16px; border-radius: 10px; background: #fff6df; color: #704e17; font-size: 13px; line-height: 1.5; }
+.location-notice button { margin: 6px 0 0 8px; padding: 7px 12px; border: 1px solid #8c721f; border-radius: 8px; background: #fff; color: #704e17; font-weight: 700; }
+.location-notice button:disabled { opacity: .6; cursor: wait; }
+.location-notice button:focus-visible { outline: 3px solid #5ba2b2; outline-offset: 2px; }
+.location-disclosure { max-width: 540px; margin: 0 auto 20px; padding: 0 16px; color: #52675e; font-size: 11px; line-height: 1.5; text-align: center; }
 .location-storage-warning { margin: 12px auto; max-width: 540px; padding: 12px; border-radius: 10px; background: #fff6df; color: #704e17; font-size: 13px; }

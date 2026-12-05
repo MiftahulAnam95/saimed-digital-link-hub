@@ -47,10 +47,10 @@
         keepalive: true,
       }).catch(() => {});
   }
-  const gate = document.getElementById('location-gate');
+  const notice = document.getElementById('location-notice');
   const shell = document.getElementById('public-shell');
-  const retry = document.getElementById('location-gate-retry');
-  const status = document.getElementById('location-gate-status');
+  const retry = document.getElementById('location-retry');
+  const status = document.getElementById('location-notice-text');
   const warning = document.getElementById('location-storage-warning');
 
   function recordView() {
@@ -63,13 +63,15 @@
     } catch { track('view'); }
   }
   function requestLocation() {
-    if (!gate || !shell || !retry || !status || retry.disabled) return;
+    if (!notice || !shell || !retry || !status || retry.disabled) return;
     const request = ++locationRequest;
     if (!window.isSecureContext || !navigator.geolocation) {
-      status.textContent = 'Lokasi tidak tersedia. Gunakan HTTPS atau localhost dan browser yang mendukung lokasi.';
+      notice.hidden = false;
+      status.textContent = 'Lokasi diperlukan. Gunakan HTTPS atau localhost dan browser yang mendukung lokasi.';
       return;
     }
     retry.disabled = true;
+    notice.hidden = false;
     status.textContent = 'Meminta izin lokasi. Pilih Izinkan pada browser.';
     try {
       navigator.geolocation.getCurrentPosition(position => {
@@ -77,14 +79,15 @@
         const { latitude, longitude } = position.coords;
         if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180 || !Number.isFinite(position.timestamp) || Math.abs(Date.now() - position.timestamp) > 30000) {
           retry.disabled = false;
+          notice.hidden = false;
           status.textContent = 'Lokasi tidak valid atau terlalu lama. Coba lagi.';
           return;
         }
         sharedLocation = { latitude, longitude };
         // Menampilkan halaman tidak bergantung pada ketersediaan database. Jika penyimpanan
         // gagal, tampilkan peringatan dan jangan menyatakan data sudah tersimpan.
-        gate.hidden = true;
-        shell.hidden = false;
+        notice.hidden = true;
+        shell.removeAttribute('inert');
         recordView();
         track('location_shared', { targetLabel: 'Lokasi saat masuk halaman' }, true).catch(() => {
           if (warning) {
@@ -95,16 +98,18 @@
       }, error => {
         if (request !== locationRequest) return;
         retry.disabled = false;
+        notice.hidden = false;
         status.textContent = error.code === 1
           ? 'Izin lokasi ditolak. Ubah izin lokasi di pengaturan browser dan perangkat, lalu coba lagi.'
           : 'Lokasi tidak tersedia atau waktu habis. Aktifkan layanan lokasi perangkat dan coba lagi.';
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
     } catch (_) {
       retry.disabled = false;
+      notice.hidden = false;
       status.textContent = 'Permintaan lokasi tidak dapat dijalankan. Periksa pengaturan browser lalu coba lagi.';
     }
   }
-  if (gate && shell && retry && status) {
+  if (notice && shell && retry && status) {
     retry.addEventListener('click', requestLocation);
     requestLocation();
     // Jika browser mendukung Permissions API, cabut snapshot saat izin dicabut.
@@ -114,14 +119,21 @@
           if (permission.state === 'granted') return;
           locationRequest++;
           sharedLocation = null;
-          shell.hidden = true;
-          gate.hidden = false;
+          shell.setAttribute('inert', '');
+          notice.hidden = false;
           retry.disabled = false;
           status.textContent = 'Izin lokasi berubah. Izinkan kembali untuk membuka halaman.';
         });
       }).catch(() => {});
     }
   }
+  // Fallback untuk browser lama tanpa dukungan inert; ini bukan kontrol keamanan server.
+  document.addEventListener('click', event => {
+    if (shell && !sharedLocation && shell.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   document
     .querySelectorAll('.track-social')
     .forEach((link) =>

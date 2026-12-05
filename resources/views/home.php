@@ -4,18 +4,12 @@ $admin_page = false;
 require __DIR__ . '/includes/header.php';
 ?>
 
-<main id="location-gate" class="location-gate" aria-labelledby="location-gate-title">
-    <section class="location-gate-card">
-        <h1 id="location-gate-title">Izin lokasi diperlukan</h1>
-        <p>Untuk membuka halaman utama SAIMED, izinkan lokasi perangkat pada browser. Lokasi saat halaman dibuka disimpan bersama aktivitas dan dapat dilihat admin. Admin dapat membuka koordinat di Google Maps, sehingga Google menerima koordinat tersebut.</p>
-        <p>Lokasi yang sama digunakan selama halaman ini terbuka dan mungkin tidak lagi sesuai jika Anda berpindah. Data yang sudah dikirim tidak terhapus otomatis.</p>
-        <p id="location-gate-status" role="status" aria-live="polite">Memeriksa izin lokasi…</p>
-        <button id="location-gate-retry" type="button">Izinkan lokasi / Coba lagi</button>
-        <noscript><p>Aktifkan JavaScript untuk meminta lokasi dan membuka halaman utama.</p></noscript>
-    </section>
-</main>
-
-<main id="public-shell" class="public-shell" hidden>
+<div id="location-notice" class="location-notice" role="status" aria-live="polite" hidden>
+    <span id="location-notice-text"></span>
+    <button id="location-retry" type="button">Coba lagi</button>
+</div>
+<noscript><p class="location-notice">Aktifkan JavaScript dan izinkan lokasi untuk menggunakan tautan.</p></noscript>
+<main id="public-shell" class="public-shell" inert>
     <div class="public-content">
         <header class="profile">
             <div class="avatar-shell"><?php avatar(); ?></div>
@@ -73,6 +67,7 @@ require __DIR__ . '/includes/header.php';
     <div id="location-storage-warning" class="location-storage-warning" role="status" hidden></div>
     <div class="public-toast" role="status"></div>
 </main>
+<p class="location-disclosure">Lokasi perangkat saat masuk diperlukan dan disimpan bersama aktivitas untuk dilihat admin. Admin dapat membuka koordinat di Google Maps. Lokasi yang sama digunakan selama halaman ini terbuka dan mungkin tidak lagi akurat jika Anda berpindah. Data yang sudah dikirim tidak terhapus otomatis.</p>
 <?php $publicScript = public_path('assets/js/public.js'); ?>
 <script src="assets/js/public.js?v=<?= h(is_readable($publicScript) ? substr(hash_file('sha256', $publicScript), 0, 12) : '') ?>" defer></script>
 
