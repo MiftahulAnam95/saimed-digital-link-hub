@@ -35,10 +35,11 @@ async function test() {
   retry.click(); assert.strictEqual(geolocationCalls, 2);
   success({ coords: { latitude: -6.2, longitude: 106.8 }, timestamp: now }); await tick();
   assert.strictEqual(notice.hidden, true); assert.strictEqual(shell.hidden, false); assert.strictEqual(shell.hasAttribute('inert'), false);
-  assert.strictEqual(beacons[0].eventType, 'view');
-  assert.deepStrictEqual(beacons[0].location, { latitude: -6.2, longitude: 106.8 });
-  assert.strictEqual(sends[0].eventType, 'location_shared');
+  assert.strictEqual(sends.length, 1, 'Only the ordinary view is sent on entry');
+  assert.strictEqual(sends[0].eventType, 'view');
+  assert.deepStrictEqual(sends[0].location, { latitude: -6.2, longitude: 106.8 });
   assert.strictEqual(sends[0].locationConsent, true);
+  assert.strictEqual(beacons.length, 0, 'No separate location event is sent');
   social.click(); assert.strictEqual(beacons.at(-1).location.latitude, -6.2);
   now += 120001;
   social.click(); assert.strictEqual(beacons.at(-1).location.latitude, -6.2, 'The entrance snapshot is used on this page');
@@ -47,6 +48,7 @@ async function test() {
   assert.strictEqual(shell.hasAttribute('inert'), true, 'Revocation blocks interaction');
   assert.strictEqual(notice.hidden, false);
   retry.click(); assert.strictEqual(geolocationCalls, 3);
+  now += 1800001;
   result = { ok: true, tracked: false };
   success({ coords: { latitude: -6.2, longitude: 106.8 }, timestamp: now }); await tick();
   assert.strictEqual(shell.hasAttribute('inert'), false, 'A database failure must not block access after location was granted');

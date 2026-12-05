@@ -35,9 +35,8 @@ final class PublicController extends Controller
         if ($api !== 'track') return response()->json(['error'=>'Tidak ditemukan'], 404);
         if (!$request->isMethod('POST')) return response()->json(['error'=>'Metode tidak diizinkan'], 405);
         $body = json_decode($request->getContent(), true);
-        if (!is_array($body) || !in_array($body['eventType'] ?? null, ['view', 'link_click', 'social_click', 'link_action', 'location_shared'], true)) return response()->json(['ok'=>false, 'error'=>'Jenis event tidak valid'], 400);
+        if (!is_array($body) || !in_array($body['eventType'] ?? null, ['view', 'link_click', 'social_click', 'link_action'], true)) return response()->json(['ok'=>false, 'error'=>'Jenis event tidak valid'], 400);
         $coordinates = analytics_location($body);
-        if ($body['eventType'] === 'location_shared' && $coordinates === null) return response()->json(['ok'=>false, 'error'=>'Lokasi tidak valid atau persetujuan tidak ada'], 400);
         $userAgent = substr((string) $request->header('User-Agent', ''), 0, 700);
         [$device, $browser, $os] = parse_agent($userAgent);
         $linkKey = clean($body['linkKey'] ?? null, 120);
