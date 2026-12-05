@@ -41,7 +41,17 @@ final class SsoAdminTest extends TestCase
         $this->postJson('/auth/sso', ['token' => 'example.jwt.token'])->assertOk()->assertJson(['status' => 'ok']);
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer example.jwt.token')
             && $request->url() === 'http://sso.example.test/test-sso/api/validate.php?url=http%3A%2F%2Fsaimed.example.test');
-        $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji')->assertSee('Super Admin');
+        $this->get('/?page=admin')->assertOk()->assertSee('dash-sidebar', false)->assertSee('Admin Uji')->assertSee('Super Admin')->assertDontSee('Geocoding API (Demo)');
+    }
+
+    public function test_removed_geocoding_endpoints_do_not_expose_or_modify_stored_demo_data(): void
+    {
+        $this->grant();
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->get('/?page=admin&tab=geocoding&photo=1')->assertNotFound();
+        foreach (['geocoding_test', 'geocoding_delete', 'geocoding_address'] as $action) {
+            $this->post('/?page=admin&tab=links', ['action' => $action, 'id' => '1'])->assertNotFound();
+        }
     }
 
     public function test_profile_photo_uses_validated_sso_user_only(): void
