@@ -4,7 +4,18 @@ $admin_page = false;
 require __DIR__ . '/includes/header.php';
 ?>
 
-<main class="public-shell">
+<main id="location-gate" class="location-gate" aria-labelledby="location-gate-title">
+    <section class="location-gate-card">
+        <h1 id="location-gate-title">Izin lokasi diperlukan</h1>
+        <p>Untuk membuka halaman utama SAIMED, izinkan lokasi perangkat pada browser. Lokasi saat halaman dibuka disimpan bersama aktivitas dan dapat dilihat admin. Admin dapat membuka koordinat di Google Maps, sehingga Google menerima koordinat tersebut.</p>
+        <p>Lokasi yang sama digunakan selama halaman ini terbuka dan mungkin tidak lagi sesuai jika Anda berpindah. Data yang sudah dikirim tidak terhapus otomatis.</p>
+        <p id="location-gate-status" role="status" aria-live="polite">Memeriksa izin lokasi…</p>
+        <button id="location-gate-retry" type="button">Izinkan lokasi / Coba lagi</button>
+        <noscript><p>Aktifkan JavaScript untuk meminta lokasi dan membuka halaman utama.</p></noscript>
+    </section>
+</main>
+
+<main id="public-shell" class="public-shell" hidden>
     <div class="public-content">
         <header class="profile">
             <div class="avatar-shell"><?php avatar(); ?></div>
@@ -52,21 +63,14 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
         </section>
 
-        <section class="visitor-location" aria-labelledby="visitor-location-title">
-            <h2 id="visitor-location-title">Berbagi lokasi (opsional)</h2>
-            <p>Jika Anda setuju, lokasi perangkat akan disimpan bersama aktivitas dan dapat dilihat admin. Admin dapat membuka lokasi di Google Maps, yang menerima koordinat tersebut. Lokasi yang sama digunakan maksimal dua menit di halaman ini; Anda dapat menghentikan pengiriman kapan saja. Data yang sudah dikirim tidak otomatis dihapus.</p>
-            <div class="visitor-location-actions">
-                <button type="button" id="visitor-location-share">Bagikan lokasi</button>
-                <button type="button" id="visitor-location-stop" hidden>Hentikan berbagi lokasi</button>
-            </div>
-            <p id="visitor-location-status" role="status" aria-live="polite">Lokasi belum dibagikan. Anda tetap bisa menggunakan situs tanpa membagikannya.</p>
-        </section>
+
     </div>
 
     <footer class="public-footer">
         <a href="?page=admin" class="footer-admin" aria-label="Buka halaman admin analytics">© SAIMED <?= date('Y') ?></a>
         <span>All Rights Reserved</span>
     </footer>
+    <div id="location-storage-warning" class="location-storage-warning" role="status" hidden></div>
     <div class="public-toast" role="status"></div>
 </main>
 <?php $publicScript = public_path('assets/js/public.js'); ?>

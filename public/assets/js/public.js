@@ -11,11 +11,11 @@
   } catch {
     visitor = 'anonymous';
   }
-  // Izin hanya berlaku pada halaman ini; lokasi tidak disimpan di browser dan tidak ditebak dari IP.
+  // Koordinat adalah snapshot saat membuka halaman; tidak disimpan di localStorage.
   let sharedLocation = null;
   let locationRequest = 0;
   function track(eventType, extra = {}, confirm = false) {
-    const locationData = sharedLocation && Date.now() >= sharedLocation.receivedAt && Date.now() - sharedLocation.receivedAt < 120000
+    const locationData = sharedLocation
       ? { locationConsent: true, location: { latitude: sharedLocation.latitude, longitude: sharedLocation.longitude } }
       : {};
     const body = JSON.stringify({
@@ -47,63 +47,80 @@
         keepalive: true,
       }).catch(() => {});
   }
-  try {
-    const last = Number(sessionStorage.getItem('saimed_last_view') || 0);
-    if (Date.now() - last > 1800000) {
-      track('view');
-      sessionStorage.setItem('saimed_last_view', Date.now());
-    }
-  } catch {
-    track('view');
-  }
-  const shareLocation = document.getElementById('visitor-location-share');
-  const stopLocation = document.getElementById('visitor-location-stop');
-  const locationStatus = document.getElementById('visitor-location-status');
-  if (shareLocation && stopLocation && locationStatus) {
-    shareLocation.addEventListener('click', () => {
-      sharedLocation = null;
-      stopLocation.hidden = false;
-      const request = ++locationRequest;
-      if (!window.isSecureContext || !navigator.geolocation) {
-        locationStatus.textContent = 'Lokasi tidak tersedia. Gunakan HTTPS atau localhost dan browser yang mendukung lokasi.';
-        return;
+  const gate = document.getElementById('location-gate');
+  const shell = document.getElementById('public-shell');
+  const retry = document.getElementById('location-gate-retry');
+  const status = document.getElementById('location-gate-status');
+  const warning = document.getElementById('location-storage-warning');
+
+  function recordView() {
+    try {
+      const last = Number(sessionStorage.getItem('saimed_last_view') || 0);
+      if (Date.now() - last > 1800000) {
+        track('view');
+        sessionStorage.setItem('saimed_last_view', Date.now());
       }
-      shareLocation.disabled = true;
-      locationStatus.textContent = 'Meminta izin lokasi…';
+    } catch { track('view'); }
+  }
+  function requestLocation() {
+    if (!gate || !shell || !retry || !status || retry.disabled) return;
+    const request = ++locationRequest;
+    if (!window.isSecureContext || !navigator.geolocation) {
+      status.textContent = 'Lokasi tidak tersedia. Gunakan HTTPS atau localhost dan browser yang mendukung lokasi.';
+      return;
+    }
+    retry.disabled = true;
+    status.textContent = 'Meminta izin lokasi. Pilih Izinkan pada browser.';
+    try {
       navigator.geolocation.getCurrentPosition(position => {
         if (request !== locationRequest) return;
-        shareLocation.disabled = false;
         const { latitude, longitude } = position.coords;
         if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180 || !Number.isFinite(position.timestamp) || Math.abs(Date.now() - position.timestamp) > 30000) {
-          locationStatus.textContent = 'Lokasi tidak valid atau terlalu lama. Coba kembali.';
+          retry.disabled = false;
+          status.textContent = 'Lokasi tidak valid atau terlalu lama. Coba lagi.';
           return;
         }
-        sharedLocation = { latitude, longitude, receivedAt: Date.now() };
-        shareLocation.disabled = true;
-        locationStatus.textContent = 'Mengirim lokasi…';
-        track('location_shared', { targetLabel: 'Pengunjung membagikan lokasi' }, true).then(() => {
-          if (request !== locationRequest) return;
-          shareLocation.disabled = false;
-          locationStatus.textContent = 'Lokasi tersimpan. Selama dua menit lokasi yang sama disertakan pada aktivitas berikutnya di halaman ini; Anda dapat menghentikannya.';
-        }).catch(() => {
-          if (request !== locationRequest) return;
-          sharedLocation = null;
-          shareLocation.disabled = false;
-          locationStatus.textContent = 'Status penyimpanan lokasi tidak dapat dipastikan. Berbagi lokasi untuk aktivitas berikutnya dihentikan.';
+        sharedLocation = { latitude, longitude };
+        // Menampilkan halaman tidak bergantung pada ketersediaan database. Jika penyimpanan
+        // gagal, tampilkan peringatan dan jangan menyatakan data sudah tersimpan.
+        gate.hidden = true;
+        shell.hidden = false;
+        recordView();
+        track('location_shared', { targetLabel: 'Lokasi saat masuk halaman' }, true).catch(() => {
+          if (warning) {
+            warning.hidden = false;
+            warning.textContent = 'Lokasi tersedia, tetapi penyimpanannya belum dapat dipastikan. Aktivitas mungkin tidak memiliki lokasi.';
+          }
         });
       }, error => {
         if (request !== locationRequest) return;
-        shareLocation.disabled = false;
-        locationStatus.textContent = error.code === 1 ? 'Izin lokasi ditolak; Anda tetap dapat menggunakan situs.' : 'Lokasi tidak tersedia. Anda tetap dapat menggunakan situs.';
+        retry.disabled = false;
+        status.textContent = error.code === 1
+          ? 'Izin lokasi ditolak. Ubah izin lokasi di pengaturan browser dan perangkat, lalu coba lagi.'
+          : 'Lokasi tidak tersedia atau waktu habis. Aktifkan layanan lokasi perangkat dan coba lagi.';
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
-    });
-    stopLocation.addEventListener('click', () => {
-      locationRequest++;
-      sharedLocation = null;
-      shareLocation.disabled = false;
-      stopLocation.hidden = true;
-      locationStatus.textContent = 'Berbagi lokasi dihentikan untuk aktivitas berikutnya. Data yang sudah dikirim tidak otomatis dihapus.';
-    });
+    } catch (_) {
+      retry.disabled = false;
+      status.textContent = 'Permintaan lokasi tidak dapat dijalankan. Periksa pengaturan browser lalu coba lagi.';
+    }
+  }
+  if (gate && shell && retry && status) {
+    retry.addEventListener('click', requestLocation);
+    requestLocation();
+    // Jika browser mendukung Permissions API, cabut snapshot saat izin dicabut.
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(permission => {
+        permission.addEventListener('change', () => {
+          if (permission.state === 'granted') return;
+          locationRequest++;
+          sharedLocation = null;
+          shell.hidden = true;
+          gate.hidden = false;
+          retry.disabled = false;
+          status.textContent = 'Izin lokasi berubah. Izinkan kembali untuk membuka halaman.';
+        });
+      }).catch(() => {});
+    }
   }
   document
     .querySelectorAll('.track-social')
