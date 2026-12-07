@@ -14,8 +14,10 @@
           data-accept-url="<?= h(route('sso.accept', [], false)) ?>"
           data-admin-url="<?= h(url('/').'?page=admin') ?>">
         <p id="sso-status" role="status">Memeriksa sesi SSO...</p>
+        <button id="sso-retry" type="button" hidden>Buka login SSO</button>
         <noscript>JavaScript diperlukan untuk memeriksa sesi SSO lintas domain.</noscript>
     </main>
-    <script src="<?= h(asset('assets/js/sso-bridge.js')) ?>" defer></script>
+    <?php $bridgeScript = public_path('assets/js/sso-bridge.js'); ?>
+    <script src="<?= h(asset('assets/js/sso-bridge.js')) ?>?v=<?= h(is_readable($bridgeScript) ? substr(hash_file('sha256', $bridgeScript), 0, 12) : '') ?>" defer></script>
 </body>
 </html>

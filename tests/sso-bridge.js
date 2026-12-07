@@ -3,14 +3,16 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('public/assets/js/sso-bridge.js', 'utf8');
-async function run(responses) {
+async function run(responses, storage = new Map()) {
   const calls = [], redirects = [], statusMessages = [], status = { textContent: 'Memeriksa sesi SSO...' };
   const root = { dataset: { tokenUrl: 'https://sso.test/api/send-jwt.php', tokenField: 'jwt_token', startUrl: '/auth/sso/start', acceptUrl: '/auth/sso', adminUrl: '/?page=admin' } };
-  const document = { getElementById: id => id === 'sso-bridge' ? root : id === 'sso-status' ? status : null, querySelector: () => ({ content: 'csrf-value' }) };
+  const retry = { hidden: true, addEventListener(_event, callback) { this.click = callback; } };
+  const document = { getElementById: id => id === 'sso-bridge' ? root : id === 'sso-status' ? status : id === 'sso-retry' ? retry : null, querySelector: () => ({ content: 'csrf-value' }) };
+  const sessionStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) };
   const fetch = async (...args) => { calls.push(args); statusMessages.push(status.textContent); const next = responses.shift(); if (next instanceof Error) throw next; return next; };
-  vm.runInNewContext(source, { document, fetch, window: { location: { replace: url => redirects.push(url) } } });
+  vm.runInNewContext(source, { document, fetch, sessionStorage, window: { location: { replace: url => redirects.push(url) } } });
   await new Promise(resolve => setImmediate(resolve));
-  return { calls, redirects, status, statusMessages };
+  return { calls, redirects, status, statusMessages, retry, storage };
 }
 function response(status, data = {}) { return { status, ok: status >= 200 && status < 300, json: async () => data }; }
 (async () => {
@@ -26,9 +28,25 @@ function response(status, data = {}) { return { status, ok: status >= 200 && sta
   assert.equal(result.statusMessages[1], '');
   assert.equal(result.calls[1][1].headers['X-CSRF-TOKEN'], 'csrf-value');
   assert.deepEqual(result.redirects, ['https://sso.test/?url=encrypted']);
+  const storage = new Map();
+  result = await run([response(200, { success: false, message: 'Pengguna belum login' }), response(200, { status: 'ok', redirect: 'https://sso.test/?url=encrypted' })], storage);
+  assert.equal(result.calls[1][0], '/auth/sso/start');
+  assert.deepEqual(result.redirects, ['https://sso.test/?url=encrypted']);
+  result = await run([response(200, { success: false, message: 'Pengguna belum login' }), response(200, { status: 'ok', redirect: 'https://sso.test/?url=encrypted' })], storage);
+  assert.equal(result.calls.length, 1, 'Repeated missing login must not create a redirect loop');
+  assert.equal(result.retry.hidden, false);
+  assert.match(result.status.textContent, /cookie SSO/);
+  await result.retry.click();
+  assert.equal(result.calls[1][0], '/auth/sso/start');
+  assert.deepEqual(result.redirects, ['https://sso.test/?url=encrypted']);
+  result = await run([response(200, { success: true, data: { jwt_token: 'test' } }), response(200)], storage);
+  assert.equal(storage.size, 0, 'Successful login clears redirect marker');
+  result = await run([response(200, { success: false, message: 'Akun diblokir' })]);
+  assert.equal(result.calls.length, 1, 'Other SSO responses must not trigger login');
   result = await run([response(401), response(503)]);
   assert.match(result.status.textContent, /Tidak dapat menyiapkan/);
-  assert.match(result.status.textContent, /muat ulang halaman/);
+  assert.match(result.status.textContent, /coba lagi/);
+  assert.equal(result.retry.hidden, false);
   assert.deepEqual(result.redirects, []);
   result = await run([response(403, { status: 'error', message: 'Origin tidak diizinkan' })]);
   assert.match(result.status.textContent, /Origin/);
