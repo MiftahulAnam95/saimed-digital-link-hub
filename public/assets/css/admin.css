@@ -579,6 +579,7 @@
 .dashboard .links-heading .links-eyebrow { margin: 0 0 7px; color: #1790db; font-size: 10px; font-weight: 800; letter-spacing: .11em; }
 .dashboard .links-heading h2 { font-size: 18px; color: #203e4e; }
 .dashboard .links-heading p:not(.links-eyebrow) { margin-top: 6px; color: #7b909d; font-size: 12px; }
+.dashboard .links-panel > p.add-link-hint { margin-bottom: 18px; }
 .dashboard .links-heading .add-link-trigger { min-height: 41px; padding: 10px 15px; font-size: 12px; box-shadow: 0 4px 10px rgba(24, 143, 229, .18); }
 .dashboard .add-link-trigger svg { width: 17px; height: 17px; }
 .dashboard .links-table-wrap { max-width: 100%; overflow-x: auto; }
