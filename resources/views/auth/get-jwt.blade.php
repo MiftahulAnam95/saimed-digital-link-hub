@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>Verify Token</title>
+    @php($fontCss = public_path('assets/fonts/roboto/roboto.css'))
+    <link rel="stylesheet" href="{{ asset('assets/fonts/roboto/roboto.css') }}?v={{ is_readable($fontCss) ? substr(hash_file('sha256', $fontCss), 0, 12) : '' }}">
 </head>
-<body>
+<body class="legacy-auth-page">
     <pre id="output" style="display: none;">Memuat token dari Domain SSO...</pre>
     <?php
         $getJwtName = env('GET_JWT_NAME');

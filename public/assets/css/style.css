@@ -19,21 +19,14 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family:
-    ui-rounded,
-    'Nunito',
-    'Avenir Next',
-    'Segoe UI',
-    'Trebuchet MS',
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -74,7 +67,7 @@ button {
 .brand-avatar__word {
   margin-top: -1px;
   color: #0b7047;
-  font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-family: Roboto, sans-serif;
   font-size: 18px;
   font-weight: 900;
   letter-spacing: 0.055em;
@@ -537,9 +530,7 @@ button {
   border-radius: 9px;
   background: #0c6b52;
   color: white;
-  font:
-    bold 20px Arial,
-    sans-serif;
+  font: bold 20px Roboto, sans-serif;
   flex: none;
 }
 .icon-shopee {
@@ -1019,7 +1010,7 @@ th {
 .public-shell {
   background: #fff;
   color: #005b35;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Roboto, sans-serif;
   padding: 66px 20px 35px;
 }
 .public-content {

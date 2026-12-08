@@ -22,7 +22,7 @@ final class SsoController extends Controller
             ->header('Cache-Control', 'no-store, private')
             ->header('Referrer-Policy', 'no-referrer')
             ->header('X-Frame-Options', 'DENY')
-            ->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self' ".$origin."; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+            ->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' ".$origin."; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
 
     public function start(Request $request, SsoClient $sso): Response

@@ -26,7 +26,10 @@ final class SsoAdminTest extends TestCase
     {
         $this->get('/?page=admin')->assertRedirect(route('sso.bridge'));
         $this->post('/?page=admin', ['action' => 'delete'])->assertStatus(401);
-        $this->get('/auth/sso')->assertOk()->assertSee('Memeriksa sesi SSO')->assertDontSee('Buka halaman SSO')->assertHeader('X-Frame-Options', 'DENY');
+        $this->get('/auth/sso')->assertOk()->assertSee('Memeriksa sesi SSO')->assertDontSee('Buka halaman SSO')
+            ->assertSee('assets/fonts/roboto/roboto.css')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' http://sso.example.test; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
         config(['sso.token_field' => '']);
         $this->get('/auth/sso')->assertStatus(503);
         config(['sso.token_field' => 'jwt_token', 'sso.login_url' => 'https://other.example/login']);
