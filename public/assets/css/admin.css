@@ -600,13 +600,14 @@
 .dashboard .links-name .platform-icon { flex: 0 0 40px; width: 40px; height: 40px; padding: 7px; border: 1px solid #edf3f6; border-radius: 11px; background: #f6fafc; }
 .dashboard .links-name strong { color: #294d5f; font-size: 12px; font-weight: 700; }
 .dashboard .links-url { max-width: 240px; color: #4f6b79; }
-.dashboard .link-status { display: inline-flex; align-items: center; min-height: 34px; padding: 7px 6px; white-space: nowrap; }
+.dashboard .link-status { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 7px 11px; border: 1px solid transparent; border-radius: 13px; line-height: 1.2; white-space: nowrap; }
 .dashboard .link-featured { color: #9aabb5; font-weight: 600; }
 .dashboard .link-featured.is-featured { color: #b57e21; }
 .dashboard .link-featured.is-featured::before { margin-right: 5px; content: '★'; }
-.dashboard .link-row-actions { gap: 6px; }
-.dashboard .link-row-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 7px 9px; font-weight: 700; white-space: nowrap; }
-.dashboard .link-row-actions .button svg { width: 14px; height: 14px; }
+.dashboard .link-row-actions { gap: 8px; }
+.dashboard .link-row-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 9px; border-radius: 13px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.dashboard .link-row-actions .edit-link-trigger[hidden] { display: none; }
+.dashboard .link-row-actions .button svg { flex: 0 0 14px; width: 14px; height: 14px; }
 .dashboard .link-row-actions .button.edit-link-trigger { border-color: #0875c1; background: #0875c1; color: #fff; }
 .dashboard .link-row-actions .button.edit-link-trigger:hover { border-color: #075d9c; background: #075d9c; }
 .dashboard .link-row-actions .button.danger { border-color: #b53631; background: #b53631; color: #fff; }
