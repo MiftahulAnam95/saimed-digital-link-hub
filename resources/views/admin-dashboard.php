@@ -499,12 +499,12 @@ $metricIcons = [
                     <?php if ($selectedLink['missing_ip_clicks'] > 0): ?><p class="ip-click-note"><?= (int) $selectedLink['missing_ip_clicks'] ?> klik tanpa IP valid termasuk total tautan, tetapi tidak dimasukkan ke daftar IP.</p><?php endif; ?>
                 <?php elseif (!$clicksByLink): ?><p class="activity-empty">Belum ada tautan untuk ditampilkan.</p>
                 <?php else: ?>
-                    <h3 class="ip-table-title">Daftar tautan <span>Pilih tautan untuk melihat IP yang mengkliknya</span></h3>
+                    <h3 class="ip-table-title">Daftar tautan <span>Pilih tautan untuk melihat IP yang mengkliknya · URL yang ditampilkan adalah URL saat ini</span></h3>
                     <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Daftar klik per tautan">
                         <table id="ip-click-table" class="display ip-click-table" data-mode="links">
-                            <thead><tr><th>Tautan</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>
+                            <thead><tr><th>Nama Tautan</th><th>URL Tujuan</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>
                             <?php foreach ($clicksByLink as $link): ?>
-                                <tr><td><span class="ip-row-name"><span class="ip-row-icon" aria-hidden="true">↗</span><strong><?= h($link['label']) ?></strong></span></td><td data-order="<?= (int) $link['total'] ?>"><span class="ip-count-badge"><?= (int) $link['total'] ?> klik</span></td><td><a class="button ip-detail-button" href="<?= h($activityUrl(['click_link' => $link['id']])) ?>" aria-label="Lihat IP untuk <?= h($link['label']) ?>">Lihat IP <span aria-hidden="true">→</span></a></td></tr>
+                                <tr><td><span class="links-name"><?= icon((string) ($link['icon'] ?? 'link')) ?><strong><?= h($link['label']) ?></strong></span></td><td><span class="ip-target-url" title="<?= h($link['url'] ?? '') ?>"><?= h(($link['url'] ?? '') !== '' ? $link['url'] : '—') ?></span></td><td data-order="<?= (int) $link['total'] ?>"><span class="ip-count-badge"><?= (int) $link['total'] ?> klik</span></td><td><a class="button ip-detail-button" href="<?= h($activityUrl(['click_link' => $link['id']])) ?>" aria-label="Lihat IP untuk <?= h($link['label']) ?>">Lihat IP <span aria-hidden="true">→</span></a></td></tr>
                             <?php endforeach; ?>
                             </tbody>
                         </table>

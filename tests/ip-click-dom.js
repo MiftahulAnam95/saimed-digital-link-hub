@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 const read = file => fs.readFileSync(file, 'utf8');
 const rows = Array.from({ length: 15 }, (_, i) => `<tr><td>192.0.2.${i + 1}</td><td data-order="${15 - i}"><span class="ip-count-badge">${15 - i} klik</span></td><td><a href="?page=admin&tab=activity&click_ip=${i}">Detail IP</a></td></tr>`).join('');
-const markup = `<!doctype html><body><div class="ip-click-table-wrap" tabindex="0" aria-label="Daftar IP"><table id="ip-click-table" data-mode="ips"><thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div><div class="activity-table-wrap"><table id="activity-table"><thead><tr><th>Waktu</th></tr></thead><tbody></tbody></table></div></body>`;
+const markup = `<!doctype html><body><div class="ip-click-table-wrap" tabindex="0" aria-label="Daftar IP"><table id="ip-click-table" class="ip-click-table" data-mode="ips"><thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div><div class="activity-table-wrap"><table id="activity-table"><thead><tr><th>Waktu</th></tr></thead><tbody></tbody></table></div></body>`;
 function makeDom(html, libs) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/' });
   if (libs) {
@@ -35,3 +35,21 @@ const history = makeDom(markup.replace('data-mode="ips"', 'data-mode="history"')
 assert.equal(history.window.jQuery('#ip-click-table').DataTable().rows().count(), 1);
 history.window.close();
 console.log('Tes navigasi klik per IP berhasil (DataTables dan fallback).');
+// Kolom URL ditambahkan hanya pada daftar tautan; hitungan tetap dapat diurutkan.
+const linkRows = [
+  '<tr><td>Shopee</td><td>https://example.test/shop</td><td data-order="10"><span>10 klik</span></td><td><a href="?click_link=a">Lihat IP</a></td></tr>',
+  '<tr><td>Tokopedia</td><td>https://example.test/tokopedia</td><td data-order="2"><span>2 klik</span></td><td><a href="?click_link=b">Lihat IP</a></td></tr>',
+].join('');
+const linkMarkup = markup.replace('data-mode="ips"', 'data-mode="links"').replace('<th>Alamat IP</th><th>Total Klik</th><th>Detail</th>', '<th>Nama Tautan</th><th>URL Tujuan</th><th>Total Klik</th><th>Detail</th>').replace(rows, linkRows);
+const linkDom = makeDom(linkMarkup.replace('<body>', `<head><style>${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`), true);
+const linkTable = linkDom.window.jQuery('#ip-click-table').DataTable();
+assert.equal(linkDom.window.document.querySelector('.ip-click-table-wrap .dt-search input').placeholder, 'Cari tautan...');
+assert.equal(linkTable.column(2).orderable(), true);
+assert.equal(linkTable.column(3).orderable(), false);
+assert.equal(linkDom.window.getComputedStyle(linkDom.window.document.querySelector('#ip-click-table thead th:nth-child(3)')).textAlign, 'center');
+assert.equal(linkDom.window.getComputedStyle(linkDom.window.document.querySelector('#ip-click-table tbody td:nth-child(3)')).textAlign, 'center');
+linkTable.order([2, 'asc']).draw();
+assert.equal(linkDom.window.document.querySelector('#ip-click-table tbody tr td').textContent, 'Tokopedia');
+linkTable.search('example.test/shop').draw();
+assert.equal(linkTable.rows({search:'applied'}).count(), 1);
+linkDom.window.close();
