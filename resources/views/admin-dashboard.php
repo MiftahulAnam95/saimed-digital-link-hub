@@ -94,8 +94,7 @@ $metricIcons = [
             </nav>
         </div>
         <div class="sidebar-bottom">
-            <div class="sidebar-status">SAIMED DIGITAL</div>
-            <p>Semua tautan dan aktivitas<br>di satu tempat.</p>
+            <div class="sidebar-status">SAIMED DIGITAL HUB</div>
         </div>
     </aside>
 
