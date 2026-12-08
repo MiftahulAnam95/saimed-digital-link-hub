@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
     <title>Verifikasi SSO | SAIMED</title>
+    <?php $fontCss = public_path('assets/fonts/roboto/roboto.css'); ?>
+    <link rel="stylesheet" href="<?= h(asset('assets/fonts/roboto/roboto.css')) ?>?v=<?= h(is_readable($fontCss) ? substr(hash_file('sha256', $fontCss), 0, 12) : '') ?>">
 </head>
-<body>
+<body class="sso-bridge-page">
     <main id="sso-bridge"
           data-token-url="<?= h($settings['base'].'/api/send-jwt.php') ?>"
           data-token-field="<?= h($settings['field']) ?>"

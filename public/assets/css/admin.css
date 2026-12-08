@@ -8,7 +8,7 @@
   min-height: 100vh;
   background: #fff;
   color: var(--admin-green);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Roboto, sans-serif;
 }
 
 .login-shell .small-label,
@@ -184,7 +184,7 @@
   min-height: 100vh;
   background: #f6f9fb;
   color: var(--dashboard-ink);
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: Roboto, sans-serif;
 }
 .dashboard .dash-skip-link {
   position: fixed;
@@ -769,3 +769,6 @@
 .dashboard table.ip-click-table[data-mode="links"] > thead > tr > th:nth-child(3) .dt-column-header { justify-content: center; }
 /* style.css menerapkan nowrap pada td; URL harus bisa turun baris di dalam sel. */
 .dashboard table.ip-click-table[data-mode="links"] .ip-target-url { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: break-word; color: #68808d; }
+
+/* Dialog SweetAlert2 ditambahkan di luar elemen .dashboard. */
+.swal2-container, .swal2-container .swal2-popup, .swal2-container button, .swal2-container input, .swal2-container textarea, .swal2-container select { font-family: Roboto, sans-serif; }
