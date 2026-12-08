@@ -113,3 +113,17 @@ ${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`);
     instance.window.close();
   }
 }
+
+// Tab Aktivitas kini memuat analisis tanpa tabel Log Aktivitas.
+const onlyAnalysis = markup.replace(/<div class="activity-table-wrap">.*?<\/div>/, '');
+const standalone = makeDom(onlyAnalysis, true);
+assert.equal(standalone.window.document.querySelector('#activity-table'), null);
+const standaloneDt = standalone.window.jQuery('#ip-click-table').DataTable();
+assert.equal(standaloneDt.rows().count(), 15);
+assert.equal(standalone.window.document.querySelectorAll('#ip-click-table tbody tr').length, 10);
+standaloneDt.search('192.0.2.15').draw();
+assert.equal(standaloneDt.rows({search: 'applied'}).count(), 1);
+standalone.window.close();
+const standaloneFallback = makeDom(onlyAnalysis, false);
+assert.equal(standaloneFallback.window.document.querySelectorAll('#ip-click-table tbody tr').length, 15);
+standaloneFallback.window.close();

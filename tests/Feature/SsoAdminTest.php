@@ -57,6 +57,13 @@ final class SsoAdminTest extends TestCase
         }
     }
 
+    public function test_activity_log_rejects_non_super_admin(): void
+    {
+        $this->grant('Admin');
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->get('/?page=admin&tab=activity-log')->assertForbidden();
+    }
+
     public function test_profile_photo_uses_validated_sso_user_only(): void
     {
         $this->grant();

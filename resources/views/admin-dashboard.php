@@ -41,16 +41,19 @@ $tabs = [
     'overview' => 'Ringkasan',
     'links' => 'Kelola Tautan',
     'activity' => 'Aktivitas',
+    'activity-log' => 'Log Aktivitas',
 ];
 $tabDescriptions = [
     'overview' => 'Pantau performa dan aktivitas digital SAIMED dalam satu tempat.',
     'links' => 'Atur tautan yang tampil di halaman publik SAIMED.',
-    'activity' => 'Lihat riwayat kunjungan dan interaksi pengunjung.',
+    'activity' => 'Lihat analisis klik tautan dan interaksi pengunjung.',
+    'activity-log' => 'Lihat riwayat kunjungan dan aktivitas pengunjung.',
 ];
 $tabIcons = [
     'overview' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     'links' => '<path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19"/>',
     'activity' => '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    'activity-log' => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
 ];
 $metrics = [
     ['label' => 'Total Kunjungan', 'value' => $views, 'icon' => 'eye', 'trend' => $days === 'all' || $dbError ? null : dashboard_trend($views, $previousViews)],
@@ -436,7 +439,7 @@ $metricIcons = [
                 </dialog>
             </section>
 
-        <?php else: ?>
+        <?php elseif ($tab === 'activity'): ?>
             <?php
             $clicksByLink = $clicksByLink ?? [];
             $selectedLink = $selectedLink ?? null;
@@ -524,6 +527,7 @@ $metricIcons = [
                 <?php endif; ?>
                 <p class="ip-privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>IP dapat digunakan bersama atau berubah. Jika memakai proxy, IP yang tercatat bisa berbeda dari IP asli.</span></p>
             </section>
+        <?php elseif ($tab === 'activity-log'): ?>
             <section class="panel activity-panel">
                 <div class="activity-heading">
                     <p class="activity-eyebrow">AKTIVITAS PENGUNJUNG</p>
@@ -563,7 +567,7 @@ $metricIcons = [
 </div>
 
 <?php if ($tab === 'overview'): ?><script src="assets/js/dashboard-chart.js?v=<?= h($chartScriptVersion) ?>" defer></script><?php endif; ?>
-<?php if (in_array($tab, ['links', 'activity'], true)): ?>
+<?php if (in_array($tab, ['links', 'activity', 'activity-log'], true)): ?>
 <script src="assets/vendor/jquery/jquery.min.js" defer></script>
 <script src="assets/vendor/datatables/dataTables.min.js" defer></script>
 <?php endif; ?>
@@ -571,7 +575,7 @@ $metricIcons = [
 <script src="assets/vendor/sweetalert2/sweetalert2.min.js" defer></script>
 <script src="assets/js/dashboard-links.js?v=<?= h($linksScriptVersion) ?>" defer></script>
 <?php endif; ?>
-<?php if ($tab === 'activity'): ?><script src="assets/js/dashboard-activity.js?v=<?= h($activityScriptVersion) ?>" defer></script><?php endif; ?>
+<?php if (in_array($tab, ['activity', 'activity-log'], true)): ?><script src="assets/js/dashboard-activity.js?v=<?= h($activityScriptVersion) ?>" defer></script><?php endif; ?>
 
 <script src="assets/js/dashboard-session.js?v=<?= h($dashboardScriptVersion) ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

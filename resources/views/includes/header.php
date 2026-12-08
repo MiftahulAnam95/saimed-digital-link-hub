@@ -21,7 +21,7 @@ $admin_css_version = $admin_page && is_readable($admin_css_path) ? substr(hash_f
     <link rel="stylesheet" href="assets/fonts/roboto/roboto.css?v=<?= h($font_css_version) ?>">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= h($style_css_version) ?>">
     <?php if ($admin_page): ?>
-        <?php if (in_array($tab ?? '', ['links', 'activity'], true)): ?>
+        <?php if (in_array($tab ?? '', ['links', 'activity', 'activity-log'], true)): ?>
             <link rel="stylesheet" href="assets/vendor/datatables/dataTables.dataTables.min.css">
         <?php endif; ?>
         <?php if (($tab ?? '') === 'links'): ?>
