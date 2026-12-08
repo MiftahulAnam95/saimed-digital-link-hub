@@ -17,6 +17,7 @@ function makeDom(html, libs) {
 const dom = makeDom(markup, true);
 const { document, jQuery } = dom.window;
 const table = jQuery('#ip-click-table').DataTable();
+assert.equal(document.querySelector('.ip-click-table-wrap .dt-search input').placeholder, 'Cari alamat IP...');
 assert.equal(table.rows().count(), 15);
 assert.equal(document.querySelectorAll('#ip-click-table tbody tr').length, 10);
 assert.match(document.querySelector('#ip-click-table a').href, /click_ip=0/);
