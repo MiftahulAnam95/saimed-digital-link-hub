@@ -691,61 +691,70 @@
 .dashboard table.activity-table colgroup col:nth-child(7), .dashboard table.activity-table > thead > tr > th:nth-child(7) { width: 18%; }
 .dashboard table.activity-table a.activity-map-link { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 
-/* Ringkasan klik per IP menggunakan gaya panel dan tabel aktivitas. */
-.dashboard .ip-click-panel .activity-heading { margin-bottom: 12px; }
-.dashboard .ip-click-note { margin: 0 0 16px; color: #748b98; font-size: 12px; line-height: 1.6; }
+/* Analisis klik: panel tunggal, navigasi bertahap, dan tabel yang mudah dibaca. */
+.dashboard .ip-click-panel { padding: 30px; border: 1px solid #e4ecf1; border-radius: 16px; box-shadow: 0 8px 30px rgba(25, 59, 78, .045); }
+.dashboard .ip-click-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.dashboard .ip-heading-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.dashboard .ip-heading-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; background: #eaf5fc; color: #1986c8; }
+.dashboard .ip-heading-icon svg { width: 21px; height: 21px; }
+.dashboard .ip-click-panel p.ip-eyebrow { margin: 0 0 5px; color: #1686c4; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.dashboard .ip-click-panel h2 { margin: 0; color: #173748; font-size: 19px; line-height: 1.25; letter-spacing: -.02em; }
+.dashboard .ip-click-panel p.ip-heading-description { margin: 5px 0 0; color: #6d8593; font-size: 12px; line-height: 1.5; }
+.dashboard .ip-period-badge { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; min-height: 34px; padding: 7px 11px; border: 1px solid #e4edf2; border-radius: 9px; background: #fff; color: #597484; font-size: 11px; font-weight: 700; }
+.dashboard .ip-period-badge svg { width: 15px; height: 15px; color: #7a9aab; }
+.dashboard .ip-steps { margin: 26px 0 24px; border-bottom: 1px solid #e9eff3; }
+.dashboard .ip-steps ol { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.dashboard .ip-steps li { position: relative; margin-bottom: -1px; border-bottom: 2px solid transparent; color: #93a5af; }
+.dashboard .ip-steps li.is-current { border-color: #198bd1; color: #176f9f; }
+.dashboard .ip-steps li.is-complete { color: #597888; }
+.dashboard .ip-steps a, .dashboard .ip-steps .ip-step-content { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 0 12px; color: inherit; font-size: 12px; font-weight: 700; text-decoration: none; }
+.dashboard .ip-steps a:hover { color: #117dbb; }
+.dashboard .ip-step-number { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid #dce7ec; border-radius: 50%; background: #fff; font-size: 10px; }
+.dashboard .ip-steps .is-current .ip-step-number { border-color: #198bd1; background: #198bd1; color: #fff; }
+.dashboard .ip-steps .is-complete .ip-step-number { border-color: #cbe6f5; background: #eff8fd; color: #1685c4; }
+.dashboard .ip-context-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 24px; padding: 20px 22px; border: 1px solid #e3edf3; border-radius: 12px; background: #f8fbfd; }
+.dashboard .ip-context-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.dashboard .ip-context-label { color: #7892a1; font-size: 10px; font-weight: 800; letter-spacing: .07em; }
+.dashboard .ip-context-name { color: #1d4052; font-size: 16px; line-height: 1.35; }
+.dashboard .ip-context-subtitle { color: #6f8795; font-size: 12px; line-height: 1.4; }
+.dashboard .ip-context-total { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 3px; padding-left: 24px; border-left: 1px solid #dfebf1; color: #738c9a; font-size: 11px; }
+.dashboard .ip-context-total strong { color: #136f9f; font-size: 25px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dashboard .ip-table-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin: 0 0 16px; color: #234457; font-size: 14px; font-weight: 700; }
+.dashboard .ip-table-title span { color: #7e94a1; font-size: 12px; font-weight: 400; }
 .dashboard .ip-click-table-wrap { max-width: 100%; overflow-x: auto; }
 .dashboard .ip-click-table-wrap.is-enhanced { overflow: visible; }
-.dashboard .ip-click-table-wrap:focus-visible { outline: 2px solid #52b8a9; outline-offset: 2px; }
-.dashboard table.ip-click-table, .dashboard table.dataTable.ip-click-table { width: 100%; min-width: 520px; border-collapse: collapse !important; }
-.dashboard table.ip-click-table > thead > tr > th { padding: 15px 16px; background: #e3f1fd; color: #315369; font-size: 12px; text-align: left; }
-.dashboard table.ip-click-table > tbody > tr > td { padding: 15px 16px; border-bottom: 1px solid #e8eff3; color: #4f6b79; font-size: 12px; vertical-align: top; overflow-wrap: anywhere; }
-.dashboard table.ip-click-table > thead > tr > th:nth-child(1) { width: 35%; }
-.dashboard table.ip-click-table > thead > tr > th:nth-child(2) { width: 20%; }
-.dashboard .ip-click-table-wrap + .ip-click-note { margin: 12px 0 0; }
-.dashboard .ip-click-breadcrumb { margin: 0 0 12px; color: #66818e; font-size: 12px; overflow-wrap: anywhere; }
-.dashboard .ip-click-breadcrumb a { color: #147ac3; }
-.dashboard .ip-click-summary { margin: 0 0 14px; color: #4f6b79; font-size: 13px; line-height: 1.6; }
-.dashboard .ip-detail-button { display: inline-flex; text-decoration: none; white-space: nowrap; }
-
-/* Navigasi bertingkat dan ringkasan klik yang selaras dengan panel aktivitas. */
-.dashboard .ip-click-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.dashboard .ip-period-badge { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 8px 12px; border: 1px solid #d6ebf9; border-radius: 10px; background: #f2f9fe; color: #247eb5; font-size: 11px; font-weight: 700; }
-.dashboard .ip-period-badge span { font-size: 15px; line-height: 1; }
-.dashboard .ip-click-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; padding: 10px 13px; border: 1px solid #edf2f5; border-radius: 10px; background: #f8fbfd; line-height: 1.5; }
-.dashboard .ip-click-breadcrumb a { font-weight: 700; text-decoration: none; }
-.dashboard .ip-click-breadcrumb a:hover { text-decoration: underline; }
-.dashboard .ip-click-breadcrumb strong { color: #31596b; }
-.dashboard .ip-privacy-note { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 20px; }
-.dashboard .ip-info-icon { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 16px; height: 16px; border: 1px solid #a6c4d5; border-radius: 50%; color: #62899e; font-size: 10px; font-weight: 800; line-height: 1; }
-.dashboard .ip-context-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; padding: 17px 20px; border: 1px solid #dcecf7; border-radius: 12px; background: #f6fbff; }
-.dashboard .ip-context-copy { min-width: 0; overflow-wrap: anywhere; }
-.dashboard .ip-context-label { display: block; margin-bottom: 6px; color: #278bc7; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
-.dashboard .ip-context-card .ip-click-summary { margin: 0; }
-.dashboard .ip-context-total { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; gap: 2px; padding-left: 18px; border-left: 1px solid #d9eaf4; color: #7292a3; font-size: 11px; }
-.dashboard .ip-context-total strong { color: #187ebd; font-size: 24px; line-height: 1.15; }
-.dashboard .ip-table-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 16px; color: #294e60; font-size: 14px; font-weight: 700; }
-.dashboard .ip-table-title span { color: #879da9; font-size: 11px; font-weight: 400; }
-.dashboard table.ip-click-table, .dashboard table.dataTable.ip-click-table { min-width: 500px; table-layout: fixed; margin: 0 !important; }
-.dashboard table.ip-click-table[data-mode="history"], .dashboard table.dataTable.ip-click-table[data-mode="history"] { min-width: 300px; }
-.dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(1), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(1) { width: 50%; }
+.dashboard .ip-click-table-wrap:focus-visible { outline: 2px solid #168dde; outline-offset: 3px; border-radius: 10px; }
+.dashboard .ip-click-panel .dt-container .dt-layout-row:first-child { padding: 0 0 16px; }
+.dashboard .ip-click-panel .dt-container .dt-layout-row:last-child { padding: 16px 0 0; }
+.dashboard .ip-click-panel .dt-container .dt-layout-table { border-color: #e8eef2; border-radius: 11px; }
+.dashboard table.ip-click-table, .dashboard table.dataTable.ip-click-table { width: 100%; min-width: 460px; table-layout: fixed; margin: 0 !important; border-collapse: collapse !important; }
+.dashboard table.ip-click-table[data-mode="history"], .dashboard table.dataTable.ip-click-table[data-mode="history"] { min-width: 260px; }
+.dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(1), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(1) { width: 48%; }
 .dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(2), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(2) { width: 23%; }
-.dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(3), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(3) { width: 27%; }
-.dashboard table.ip-click-table > thead > tr > th { border-bottom: 1px solid #d6e8f7; font-weight: 700; }
-.dashboard table.ip-click-table > tbody > tr > td { background: #fff; box-shadow: none; vertical-align: middle; }
+.dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(3), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(3) { width: 29%; }
+.dashboard table.ip-click-table > thead > tr > th { padding: 13px 16px; border-bottom: 1px solid #e8eef2; background: #f7fafc; color: #688290; font-size: 11px; font-weight: 700; text-align: left; }
+.dashboard table.ip-click-table > tbody > tr > td { padding: 13px 16px; border-bottom: 1px solid #edf2f5; background: #fff; box-shadow: none; color: #536f7f; font-size: 12px; vertical-align: middle; overflow-wrap: anywhere; }
+.dashboard table.ip-click-table > tbody > tr:last-child > td { border-bottom: 0; }
 .dashboard table.ip-click-table > tbody > tr:hover > td { background: #f9fcfe; box-shadow: none; }
-.dashboard .ip-row-name { display: flex; align-items: center; gap: 11px; min-width: 0; color: #31566a; }
+.dashboard .ip-row-name { display: flex; align-items: center; gap: 11px; min-width: 0; color: #294c5f; }
 .dashboard .ip-row-name strong { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
-.dashboard .ip-row-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; height: 32px; border: 1px solid #e3f0f8; border-radius: 9px; background: #f1f8fd; color: #258cc9; font-size: 15px; font-weight: 700; }
-.dashboard .ip-count-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 8px; background: #edf7fd; color: #247fae; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.dashboard .ip-detail-button { align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 12px; border-color: #d4e9f6; background: #f2f9fe; color: #147bb9; font-size: 11px; font-weight: 700; }
-.dashboard .ip-detail-button:hover { border-color: #add7ee; background: #e5f4fd; color: #086da8; }
+.dashboard .ip-row-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 10px; background: #edf7fc; color: #2389bd; font-size: 15px; font-weight: 700; }
+.dashboard .ip-count-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 7px; background: #f0f7fb; color: #2b779d; font-size: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dashboard .ip-detail-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 35px; padding: 8px 12px; border-color: #d9e8f0; border-radius: 8px; background: #fff; color: #187aaa; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.dashboard .ip-detail-button:hover { border-color: #b9ddec; background: #eff8fc; color: #0e709f; }
 .dashboard .ip-click-panel a:focus-visible { outline: 2px solid #168dde; outline-offset: 3px; }
-.dashboard .ip-click-panel .activity-empty { margin: 0; padding: 24px 16px; border: 1px dashed #dbeaf2; border-radius: 10px; background: #fbfdfe; color: #7b929f; text-align: center; }
+.dashboard .ip-click-panel p.ip-privacy-note { display: flex; align-items: flex-start; gap: 8px; margin: 22px 0 0; color: #778e9a; font-size: 11px; line-height: 1.55; }
+.dashboard .ip-privacy-note svg { flex: 0 0 15px; width: 15px; height: 15px; color: #86a3b2; }
+.dashboard .ip-click-panel p.ip-click-note { margin: 14px 0 0; color: #768d99; font-size: 12px; line-height: 1.5; }
+.dashboard .ip-click-panel .activity-empty { margin: 0; padding: 28px 16px; border: 1px dashed #dbe8ef; border-radius: 10px; background: #fbfdfe; color: #718b99; text-align: center; }
 @media (max-width: 600px) {
-  .dashboard .ip-click-heading { flex-direction: column; gap: 12px; }
-  .dashboard .ip-context-card { align-items: flex-start; gap: 12px; padding: 15px; }
+  .dashboard .ip-click-panel { padding: 20px; }
+  .dashboard .ip-click-heading { flex-direction: column; gap: 14px; }
+  .dashboard .ip-steps { margin: 20px 0; }
+  .dashboard .ip-steps ol { gap: 0 16px; }
+  .dashboard .ip-steps a, .dashboard .ip-steps .ip-step-content { font-size: 11px; }
+  .dashboard .ip-context-card { padding: 16px; gap: 12px; }
   .dashboard .ip-context-total { padding-left: 12px; }
-  .dashboard .ip-context-total strong { font-size: 20px; }
+  .dashboard .ip-context-total strong { font-size: 21px; }
   .dashboard .ip-table-title { flex-direction: column; align-items: flex-start; gap: 5px; }
 }

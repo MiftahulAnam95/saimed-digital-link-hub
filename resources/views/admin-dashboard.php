@@ -446,26 +446,30 @@ $metricIcons = [
             };
             ?>
             <section class="panel activity-panel ip-click-panel" aria-labelledby="ip-click-title">
-                <div class="activity-heading ip-click-heading">
-                    <div>
-                        <p class="activity-eyebrow">RINGKASAN KLIK PENGUNJUNG</p>
-                        <h2 id="ip-click-title">Klik Tautan per IP</h2>
-                        <p>Telusuri klik tautan dan media sosial hingga detail IP.</p>
+                <div class="ip-click-heading">
+                    <div class="ip-heading-main">
+                        <span class="ip-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19"/></svg></span>
+                        <div><p class="ip-eyebrow">ANALISIS TAUTAN</p><h2 id="ip-click-title">Klik Tautan per IP</h2><p class="ip-heading-description">Lihat performa tautan dan rincian aktivitas pengunjung.</p></div>
                     </div>
-                    <span class="ip-period-badge"><span aria-hidden="true">◷</span> <?= h($periodLabel) ?></span>
+                    <span class="ip-period-badge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> <?= h($periodLabel) ?></span>
                 </div>
-                <nav class="ip-click-breadcrumb" aria-label="Navigasi detail klik">
-                    <?php if ($selectedLink): ?><a href="<?= h($activityUrl()) ?>">Semua tautan</a><span aria-hidden="true"> / </span><?php else: ?><strong>Semua tautan</strong><?php endif; ?>
-                    <?php if ($selectedLink && $selectedIp): ?><a href="<?= h($activityUrl(['click_link' => $selectedLink['id']])) ?>"><?= h($selectedLink['label']) ?></a><span aria-hidden="true"> / </span><strong><?= h($selectedIp['ip']) ?></strong>
-                    <?php elseif ($selectedLink): ?><strong><?= h($selectedLink['label']) ?></strong><?php endif; ?>
+                <nav class="ip-steps" aria-label="Tahapan detail klik">
+                    <ol>
+                        <li class="<?= !$selectedLink ? 'is-current' : 'is-complete' ?>">
+                            <?php if ($selectedLink): ?><a href="<?= h($activityUrl()) ?>"><span class="ip-step-number">1</span><span>Daftar tautan</span></a><?php else: ?><span class="ip-step-content" aria-current="step"><span class="ip-step-number">1</span><span>Daftar tautan</span></span><?php endif; ?>
+                        </li>
+                        <li class="<?= $selectedLink ? ($selectedIp ? 'is-complete' : 'is-current') : '' ?>">
+                            <?php if ($selectedLink && $selectedIp): ?><a href="<?= h($activityUrl(['click_link' => $selectedLink['id']])) ?>"><span class="ip-step-number">2</span><span>Daftar IP</span></a><?php else: ?><span class="ip-step-content" <?= $selectedLink ? 'aria-current="step"' : '' ?>><span class="ip-step-number">2</span><span>Daftar IP</span></span><?php endif; ?>
+                        </li>
+                        <li class="<?= $selectedIp ? 'is-current' : '' ?>"><span class="ip-step-content" <?= $selectedIp ? 'aria-current="step"' : '' ?>><span class="ip-step-number">3</span><span>Riwayat klik</span></span></li>
+                    </ol>
                 </nav>
-                <p class="ip-click-note ip-privacy-note"><span class="ip-info-icon" aria-hidden="true">i</span><span>IP dapat digunakan bersama oleh beberapa pengunjung atau berubah; IP di balik proxy dapat berbeda dari IP asli.</span></p>
                 <?php if ($dbError): ?>
                     <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
                 <?php elseif ($selectedLink && $selectedIp): ?>
                     <div class="ip-context-card">
-                        <div class="ip-context-copy"><span class="ip-context-label">DETAIL AKTIVITAS IP</span><p class="ip-click-summary"><strong><?= h($selectedIp['ip']) ?></strong> mengklik <strong><?= h($selectedLink['label']) ?></strong> sebanyak <strong><?= (int) $selectedIp['total'] ?> kali</strong> dalam periode ini.</p></div>
-                        <div class="ip-context-total"><span>Total klik</span><strong><?= (int) $selectedIp['total'] ?></strong></div>
+                        <div class="ip-context-copy"><span class="ip-context-label">RIWAYAT UNTUK IP</span><strong class="ip-context-name"><?= h($selectedIp['ip']) ?></strong><span class="ip-context-subtitle">Tautan: <?= h($selectedLink['label']) ?></span></div>
+                        <div class="ip-context-total"><span>Total klik IP</span><strong><?= (int) $selectedIp['total'] ?></strong><span>pada periode ini</span></div>
                     </div>
                     <h3 class="ip-table-title">Riwayat klik <span>Waktu Indonesia Barat</span></h3>
                     <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Riwayat klik IP">
@@ -476,8 +480,8 @@ $metricIcons = [
                     </div>
                 <?php elseif ($selectedLink): ?>
                     <div class="ip-context-card">
-                        <div class="ip-context-copy"><span class="ip-context-label">TAUTAN DIPILIH</span><p class="ip-click-summary"><strong><?= h($selectedLink['label']) ?></strong> · <?= (int) $selectedLink['total'] ?> klik keseluruhan. Pilih IP untuk melihat riwayatnya.</p></div>
-                        <div class="ip-context-total"><span>Total klik</span><strong><?= (int) $selectedLink['total'] ?></strong></div>
+                        <div class="ip-context-copy"><span class="ip-context-label">TAUTAN DIPILIH</span><strong class="ip-context-name"><?= h($selectedLink['label']) ?></strong><span class="ip-context-subtitle">Pilih IP untuk melihat riwayat klik.</span></div>
+                        <div class="ip-context-total"><span>Total klik tautan</span><strong><?= (int) $selectedLink['total'] ?></strong><span>termasuk tanpa IP</span></div>
                     </div>
                     <h3 class="ip-table-title">Daftar alamat IP <span>Pilih IP untuk melihat detail</span></h3>
                     <?php if (!$selectedLink['ips']): ?><p class="activity-empty">Belum ada klik dengan alamat IP untuk tautan ini.</p>
@@ -506,6 +510,7 @@ $metricIcons = [
                         </table>
                     </div>
                 <?php endif; ?>
+                <p class="ip-privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>IP dapat digunakan bersama atau berubah. Jika memakai proxy, IP yang tercatat bisa berbeda dari IP asli.</span></p>
             </section>
             <section class="panel activity-panel">
                 <div class="activity-heading">

@@ -20,13 +20,14 @@
   const ipTable = document.getElementById('ip-click-table');
   if (ipTable) {
     const history = ipTable.dataset.mode === 'history';
+    const searchPlaceholder = history ? 'Cari waktu...' : ipTable.dataset.mode === 'ips' ? 'Cari alamat IP...' : 'Cari tautan...';
     window.jQuery(ipTable).DataTable({
       order: [], autoWidth: false, pageLength: 10, lengthMenu: [10, 25, 50], pagingType: 'simple_numbers',
       search: { smart: false },
       layout: { topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging' },
       columnDefs: history ? [{ targets: 0, type: 'string' }] : [{ targets: 2, orderable: false }],
       language: {
-        search: 'Cari _INPUT_', searchPlaceholder: 'Cari...', lengthMenu: 'Tampilkan _MENU_ baris',
+        search: 'Cari _INPUT_', searchPlaceholder, lengthMenu: 'Tampilkan _MENU_ baris',
         info: 'Menampilkan _START_–_END_ dari _TOTAL_ baris', infoEmpty: 'Tidak ada data untuk ditampilkan',
         infoFiltered: '(disaring dari _MAX_ baris)', zeroRecords: 'Tidak ada data yang cocok', emptyTable: 'Belum ada data',
         paginate: { first: 'Pertama', last: 'Terakhir', next: 'Berikutnya', previous: 'Sebelumnya' },
