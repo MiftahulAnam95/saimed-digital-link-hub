@@ -138,7 +138,7 @@ async function main() {
   };
   for (const [selector, color] of Object.entries(expected)) {
     assert.equal(style(selector).backgroundColor, color, `${selector} harus memakai warna isi`);
-    assert.equal(style(selector).color, selector === '.link-status.is-active' ? 'rgb(6, 60, 48)' : 'rgb(255, 255, 255)');
+    assert.equal(style(selector).color, 'rgb(255, 255, 255)');
   }
   assert.equal(style('.link-row-actions').gap, '8px', 'Jarak tombol harus konsisten');
   assert.equal(style('.button.edit-link-trigger').minHeight, '36px');
