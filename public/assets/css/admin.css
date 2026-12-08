@@ -772,3 +772,11 @@
 
 /* Dialog SweetAlert2 ditambahkan di luar elemen .dashboard. */
 .swal2-container, .swal2-container .swal2-popup, .swal2-container button, .swal2-container input, .swal2-container textarea, .swal2-container select { font-family: Roboto, sans-serif; }
+
+/* Daftar IP: header dan isi Total Klik serta Detail rata tengah. */
+.dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(2),
+.dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(3),
+.dashboard table.ip-click-table[data-mode="ips"] > tbody > tr > td:nth-child(2),
+.dashboard table.ip-click-table[data-mode="ips"] > tbody > tr > td:nth-child(3) { text-align: center; }
+.dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(2) .dt-column-header,
+.dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(3) .dt-column-header { justify-content: center; }

@@ -14,9 +14,21 @@ function makeDom(html, libs) {
   dom.window.eval(read('public/assets/js/dashboard-activity.js'));
   return dom;
 }
-const dom = makeDom(markup, true);
+const styledMarkup = markup.replace('<body>', `<head><style>${read('public/assets/css/style.css')}
+${read('public/assets/vendor/datatables/dataTables.dataTables.min.css')}
+${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`);
+function checkIpAlignment(win, enhanced) {
+  for (const column of [2, 3]) {
+    assert.equal(win.getComputedStyle(win.document.querySelector(`#ip-click-table thead th:nth-child(${column})`)).textAlign, 'center');
+    assert.equal(win.getComputedStyle(win.document.querySelector(`#ip-click-table tbody td:nth-child(${column})`)).textAlign, 'center');
+    if (enhanced) assert.equal(win.getComputedStyle(win.document.querySelector(`#ip-click-table thead th:nth-child(${column}) .dt-column-header`)).justifyContent, 'center');
+  }
+  assert.equal(win.getComputedStyle(win.document.querySelector('#ip-click-table thead th:nth-child(1)')).textAlign, 'left', 'Kolom IP tetap rata kiri');
+}
+const dom = makeDom(styledMarkup, true);
 const { document, jQuery } = dom.window;
 const table = jQuery('#ip-click-table').DataTable();
+checkIpAlignment(dom.window, true);
 assert.equal(document.querySelector('.ip-click-table-wrap .dt-search input').placeholder, 'Cari alamat IP...');
 assert.equal(table.rows().count(), 15);
 assert.equal(document.querySelectorAll('#ip-click-table tbody tr').length, 10);
@@ -27,7 +39,8 @@ table.search('192.0.2.15').draw();
 assert.equal(table.rows({ search: 'applied' }).count(), 1);
 assert.equal(document.querySelector('.ip-click-table-wrap .dt-layout-table').getAttribute('aria-label'), 'Daftar IP');
 dom.window.close();
-const fallback = makeDom(markup, false);
+const fallback = makeDom(styledMarkup, false);
+checkIpAlignment(fallback.window, false);
 assert.equal(fallback.window.document.querySelectorAll('#ip-click-table tbody tr').length, 15);
 assert.match(fallback.window.document.querySelector('#ip-click-table a').href, /click_ip=0/);
 fallback.window.close();
