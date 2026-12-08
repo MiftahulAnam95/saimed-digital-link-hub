@@ -120,6 +120,12 @@ async function main() {
   assert.equal(computed(alignment.window.document.querySelector('td:last-child')).textAlign, 'left');
   assert.equal(computed(alignment.window.document.querySelector('.link-row-actions')).justifyContent, 'flex-start');
   alignment.window.close();
+  // Jarak hanya pada petunjuk urutan di luar form, bukan petunjuk di dialog.
+  const hints = new JSDOM('<style></style><div class="dashboard"><section class="panel links-panel"><p class="add-link-hint">Urutan</p><p class="links-scroll-hint">Geser</p><div class="links-table-wrap"></div><form class="add-link-form"><p class="add-link-hint">Logo</p></form></section></div>');
+  hints.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/css/admin.css'].map(read).join('\n');
+  assert.equal(hints.window.getComputedStyle(hints.window.document.querySelector('.links-panel > .add-link-hint')).marginBottom, '18px');
+  assert.equal(hints.window.getComputedStyle(hints.window.document.querySelector('.add-link-form .add-link-hint')).marginBottom, '0px');
+  hints.window.close();
   // Tampilan header dan baris kedua DataTables sama; status dan aksi memakai warna isi.
   const appearance = new JSDOM('<style></style><div class="dashboard"><table class="dataTable display links-table"><thead><tr><th>Nama</th></tr></thead><tbody><tr><td><span class="link-status is-active">Aktif</span><span class="link-status is-inactive">Nonaktif</span><div class="link-row-actions"><button class="button edit-link-trigger">Edit</button><button class="button danger">Hapus</button></div></td></tr></tbody></table><table class="dataTable display activity-table"><thead><tr><th>Waktu</th></tr></thead><tbody><tr><td>Waktu</td></tr></tbody></table></div>');
   appearance.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/vendor/datatables/dataTables.dataTables.min.css', 'public/assets/css/admin.css'].map(read).join('\n');
