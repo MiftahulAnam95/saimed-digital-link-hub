@@ -66,7 +66,7 @@ Kolom Negara di Log Aktivitas Pengunjung dihitung saat dashboard dibuka dari IP 
 
 ### Klik tautan per IP
 
-Pada tab Aktivitas, ringkasan menghitung semua `link_click` dan `social_click` non-demo dalam periode yang dipilih, bukan hanya 50 baris log terbaru. Klik **Detail tautan** untuk melihat jumlah per tautan; klik salin/bagikan tidak dihitung. Klik tanpa IP valid dilaporkan terpisah dan tidak masuk total per IP. Data lama tanpa IP tidak dapat dikelompokkan. Satu IP dapat dipakai banyak pengunjung, berubah, atau merupakan alamat proxy, sehingga bukan identitas unik. Data berasal dari aktivitas yang sudah disimpan, bukan kunjungan yang gagal tercatat. Akses tetap khusus Super Admin; lindungi dan tinjau retensi data IP. Tidak diperlukan migrasi database baru.
+Pada tab Aktivitas, pilih tautan untuk melihat daftar IP yang mengkliknya, lalu pilih IP untuk melihat jumlah dan waktu kliknya. Ringkasan menghitung semua `link_click` dan `social_click` non-demo dalam periode yang dipilih, bukan hanya 50 baris log terbaru; klik salin/bagikan tidak dihitung. Klik tanpa IP valid tetap masuk total tautan, tetapi dilaporkan terpisah dan tidak masuk daftar IP. Data lama tanpa IP tidak dapat dikelompokkan. Satu IP dapat dipakai banyak pengunjung, berubah, atau merupakan alamat proxy, sehingga bukan identitas unik. Data berasal dari aktivitas yang sudah disimpan, bukan kunjungan yang gagal tercatat. Akses tetap khusus Super Admin; lindungi dan tinjau retensi data IP. Tidak diperlukan migrasi database baru.
 
 ### Lokasi pengunjung pada log aktivitas
 

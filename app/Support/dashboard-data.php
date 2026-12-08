@@ -56,39 +56,44 @@ function dashboard_event_label(array $event, string $fallback = ''): string
     return (string) ($event['target_label'] ?? $fallback);
 }
 
-/** Ringkas klik tautan dan media sosial dari seluruh event dalam periode yang dipilih. */
-function dashboard_clicks_by_ip(array $events): array
+/** Ringkas klik berdasarkan tautan, lalu IP; data sudah dibatasi periode oleh pemanggil. */
+function dashboard_clicks_by_link(array $events, array $links): array
 {
     $groups = [];
-    $missingIpClicks = 0;
+    $addLink = static function (string $type, string $key, string $label) use (&$groups): string {
+        // Kunci dan jenis event membedakan tautan resmi dari tombol sosial.
+        $id = hash('sha256', json_encode([$type, $key !== '' ? $key : null, $key === '' ? $label : null], JSON_INVALID_UTF8_SUBSTITUTE));
+        if (!isset($groups[$id])) $groups[$id] = ['id' => $id, 'label' => $label !== '' ? $label : ($key !== '' ? $key : 'Tautan tidak diketahui'), 'total' => 0, 'missing_ip_clicks' => 0, 'ips' => []];
+        return $id;
+    };
+    foreach ($links as $link) {
+        $key = (string) ($link['key'] ?? '');
+        if ($key !== '') $addLink('link_click', $key, trim((string) ($link['title'] ?? '')));
+    }
+    $addLink('social_click', 'instagram', 'Instagram Profil');
+    $addLink('social_click', 'whatsapp-social', 'WhatsApp Profil');
     foreach ($events as $event) {
         $type = $event['event_type'] ?? '';
         if (!in_array($type, ['link_click', 'social_click'], true) || !empty($event['is_demo'])) continue;
+        $key = (string) ($event['link_key'] ?? '');
+        $id = $addLink($type, $key, trim((string) ($event['target_label'] ?? '')));
+        $groups[$id]['total']++;
         $ip = $event['ip_address'] ?? null;
         if (!is_string($ip) || filter_var($ip, FILTER_VALIDATE_IP) === false || ($packed = inet_pton($ip)) === false) {
-            $missingIpClicks++;
+            $groups[$id]['missing_ip_clicks']++;
             continue;
         }
-        $ipKey = bin2hex($packed);
-        if (!isset($groups[$ipKey])) $groups[$ipKey] = ['ip' => inet_ntop($packed), 'total' => 0, 'links' => []];
-        $groups[$ipKey]['total']++;
-        $key = (string) ($event['link_key'] ?? '');
-        $label = trim((string) ($event['target_label'] ?? ''));
-        // Pisahkan klik sosial dari tautan biasa meskipun kuncinya sama.
-        $linkKey = json_encode([$type, $key !== '' ? $key : null, $key === '' ? $label : null], JSON_INVALID_UTF8_SUBSTITUTE);
-        if (!isset($groups[$ipKey]['links'][$linkKey])) {
-            $groups[$ipKey]['links'][$linkKey] = ['label' => $label !== '' ? $label : ($key !== '' ? $key : 'Tautan tidak diketahui'), 'count' => 0];
-        }
-        $groups[$ipKey]['links'][$linkKey]['count']++;
+        $ipId = hash('sha256', $packed);
+        if (!isset($groups[$id]['ips'][$ipId])) $groups[$id]['ips'][$ipId] = ['id' => $ipId, 'ip' => inet_ntop($packed), 'total' => 0, 'times' => []];
+        $groups[$id]['ips'][$ipId]['total']++;
+        $groups[$id]['ips'][$ipId]['times'][] = $event['created_at'] ?? null;
     }
     foreach ($groups as &$group) {
-        $group['links'] = array_values($group['links']);
-        usort($group['links'], static fn(array $a, array $b): int => ($b['count'] <=> $a['count']) ?: strcmp($a['label'], $b['label']));
+        uasort($group['ips'], static fn(array $a, array $b): int => ($b['total'] <=> $a['total']) ?: strcmp($a['ip'], $b['ip']));
     }
     unset($group);
-    $groups = array_values($groups);
-    usort($groups, static fn(array $a, array $b): int => ($b['total'] <=> $a['total']) ?: strcmp($a['ip'], $b['ip']));
-    return ['groups' => $groups, 'missing_ip_clicks' => $missingIpClicks];
+    uasort($groups, static fn(array $a, array $b): int => ($b['total'] <=> $a['total']) ?: strcmp($a['label'], $b['label']));
+    return $groups;
 }
 
 /** Lindungi nilai dari eksekusi formula saat CSV dibuka di spreadsheet. */
