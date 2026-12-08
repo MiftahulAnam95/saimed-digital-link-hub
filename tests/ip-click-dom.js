@@ -91,3 +91,23 @@ const linkFallback = makeDom(linkMarkup.replace('<body>', `<head><style>${read('
 assert.equal(linkFallback.window.getComputedStyle(linkFallback.window.document.querySelector('.ip-target-url')).whiteSpace, 'normal');
 assert.equal(linkFallback.window.document.querySelector('.ip-target-url').textContent, longUrl);
 linkFallback.window.close();
+
+// Warna header ketiga tahap harus sama dengan Log Aktivitas, dengan maupun tanpa DataTables.
+for (const mode of [markup, historyMarkup, linkMarkup]) {
+  for (const libraries of [true, false]) {
+    const themed = mode.replace('id="activity-table"', 'id="activity-table" class="activity-table"')
+      .replace('<body>', `<head><style>${read('public/assets/css/style.css')}
+${read('public/assets/vendor/datatables/dataTables.dataTables.min.css')}
+${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`);
+    const instance = makeDom(themed, libraries);
+    const headers = instance.window.document.querySelectorAll('#ip-click-table thead th');
+    const reference = instance.window.getComputedStyle(instance.window.document.querySelector('#activity-table thead th'));
+    assert.equal(reference.backgroundColor, 'rgb(227, 241, 253)');
+    for (const header of headers) {
+      const style = instance.window.getComputedStyle(header);
+      assert.equal(style.backgroundColor, reference.backgroundColor, 'Latar header harus sama dengan log aktivitas');
+      assert.equal(style.color, reference.color, 'Warna teks header harus sama dengan log aktivitas');
+    }
+    instance.window.close();
+  }
+}

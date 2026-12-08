@@ -732,7 +732,7 @@
 .dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(1), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(1) { width: 48%; }
 .dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(2), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(2) { width: 23%; }
 .dashboard table.ip-click-table:not([data-mode="history"]) colgroup col:nth-child(3), .dashboard table.ip-click-table:not([data-mode="history"]) > thead > tr > th:nth-child(3) { width: 29%; }
-.dashboard table.ip-click-table > thead > tr > th { padding: 13px 16px; border-bottom: 1px solid #e8eef2; background: #f7fafc; color: #688290; font-size: 11px; font-weight: 700; text-align: left; }
+.dashboard table.ip-click-table > thead > tr > th { padding: 13px 16px; border-bottom: 1px solid #d6e8f7; background: #e3f1fd; color: #315369; font-size: 11px; font-weight: 700; text-align: left; }
 .dashboard table.ip-click-table > tbody > tr > td { padding: 13px 16px; border-bottom: 1px solid #edf2f5; background: #fff; box-shadow: none; color: #536f7f; font-size: 12px; vertical-align: middle; overflow-wrap: anywhere; }
 .dashboard table.ip-click-table > tbody > tr:last-child > td { border-bottom: 0; }
 .dashboard table.ip-click-table > tbody > tr:hover > td { background: #f9fcfe; box-shadow: none; }
