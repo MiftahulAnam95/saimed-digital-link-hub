@@ -36,20 +36,32 @@ assert.equal(history.window.jQuery('#ip-click-table').DataTable().rows().count()
 history.window.close();
 console.log('Tes navigasi klik per IP berhasil (DataTables dan fallback).');
 // Kolom URL ditambahkan hanya pada daftar tautan; hitungan tetap dapat diurutkan.
+const longUrl = 'https://wa.me/6281113310040?text=' + 'panjang%20'.repeat(30);
 const linkRows = [
-  '<tr><td>Shopee</td><td>https://example.test/shop</td><td data-order="10"><span>10 klik</span></td><td><a href="?click_link=a">Lihat IP</a></td></tr>',
-  '<tr><td>Tokopedia</td><td>https://example.test/tokopedia</td><td data-order="2"><span>2 klik</span></td><td><a href="?click_link=b">Lihat IP</a></td></tr>',
+  `<tr><td>Shopee</td><td><span class="ip-target-url" title="${longUrl}">${longUrl}</span></td><td data-order="10"><span>10 klik</span></td><td><a href="?click_link=a">Lihat IP</a></td></tr>`,
+  '<tr><td>Tokopedia</td><td><span class="ip-target-url">https://example.test/tokopedia</span></td><td data-order="2"><span>2 klik</span></td><td><a href="?click_link=b">Lihat IP</a></td></tr>',
 ].join('');
 const linkMarkup = markup.replace('data-mode="ips"', 'data-mode="links"').replace('<th>Alamat IP</th><th>Total Klik</th><th>Detail</th>', '<th>Nama Tautan</th><th>URL Tujuan</th><th>Total Klik</th><th>Detail</th>').replace(rows, linkRows);
-const linkDom = makeDom(linkMarkup.replace('<body>', `<head><style>${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`), true);
+const linkDom = makeDom(linkMarkup.replace('<body>', `<head><style>${read('public/assets/css/style.css')}\n${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`), true);
 const linkTable = linkDom.window.jQuery('#ip-click-table').DataTable();
 assert.equal(linkDom.window.document.querySelector('.ip-click-table-wrap .dt-search input').placeholder, 'Cari tautan...');
 assert.equal(linkTable.column(2).orderable(), true);
 assert.equal(linkTable.column(3).orderable(), false);
 assert.equal(linkDom.window.getComputedStyle(linkDom.window.document.querySelector('#ip-click-table thead th:nth-child(3)')).textAlign, 'center');
 assert.equal(linkDom.window.getComputedStyle(linkDom.window.document.querySelector('#ip-click-table tbody td:nth-child(3)')).textAlign, 'center');
+const url = linkDom.window.document.querySelector('.ip-target-url');
+const urlStyle = linkDom.window.getComputedStyle(url);
+assert.equal(urlStyle.whiteSpace, 'normal', 'URL harus dapat turun baris meskipun style global td nowrap');
+assert.equal(urlStyle.overflowWrap, 'anywhere');
+assert.equal(urlStyle.wordBreak, 'break-word');
+assert.equal(url.textContent, longUrl, 'URL penuh tetap tersedia');
+assert.equal(url.title, longUrl);
 linkTable.order([2, 'asc']).draw();
 assert.equal(linkDom.window.document.querySelector('#ip-click-table tbody tr td').textContent, 'Tokopedia');
-linkTable.search('example.test/shop').draw();
+linkTable.search('6281113310040').draw();
 assert.equal(linkTable.rows({search:'applied'}).count(), 1);
 linkDom.window.close();
+const linkFallback = makeDom(linkMarkup.replace('<body>', `<head><style>${read('public/assets/css/style.css')}\n${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`), false);
+assert.equal(linkFallback.window.getComputedStyle(linkFallback.window.document.querySelector('.ip-target-url')).whiteSpace, 'normal');
+assert.equal(linkFallback.window.document.querySelector('.ip-target-url').textContent, longUrl);
+linkFallback.window.close();
