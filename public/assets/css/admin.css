@@ -646,9 +646,6 @@
 .dashboard .links-name { min-width: 0; }
 .dashboard .links-name strong { min-width: 0; }
 .dashboard .links-url { max-width: 100%; }
-.dashboard table.links-table > thead > tr > th:nth-child(3) { text-align: left; }
-.dashboard table.links-table > thead > tr > th:nth-child(3) .dt-column-header { flex-direction: row; }
-.dashboard table.links-table > tbody > tr > td:nth-child(3) { text-align: center; }
 .dashboard .link-row-actions { justify-content: flex-start; }
 
 /* DataTables log aktivitas: header biru muda dan baris bersih seperti referensi. */
@@ -679,6 +676,15 @@
 .dashboard table.activity-table > tbody > tr:last-child > td { border-bottom: 0; }
 .dashboard table.links-table > tbody > tr:hover > td,
 .dashboard table.activity-table > tbody > tr:hover > td { background: #f9fcfe; box-shadow: none; }
+.dashboard table.links-table > thead > tr > th:nth-child(3),
+.dashboard table.links-table > thead > tr > th:nth-child(4),
+.dashboard table.links-table > thead > tr > th:nth-child(5),
+.dashboard table.links-table > tbody > tr > td:nth-child(3),
+.dashboard table.links-table > tbody > tr > td:nth-child(4),
+.dashboard table.links-table > tbody > tr > td:nth-child(5) { text-align: center; }
+.dashboard table.links-table > thead > tr > th:nth-child(3) .dt-column-header,
+.dashboard table.links-table > thead > tr > th:nth-child(4) .dt-column-header,
+.dashboard table.links-table > thead > tr > th:nth-child(5) .dt-column-header { justify-content: center; flex-direction: row; }
 .dashboard .activity-empty { padding: 16px; }
 @media (max-width: 760px) {
   .dashboard .activity-panel { padding: 20px; }
