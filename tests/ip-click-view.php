@@ -27,7 +27,7 @@ check_ip_view(str_contains($html, 'assets/images/icons/shopee.svg') && str_conta
 check_ip_view(str_contains($html, 'https://example.test/?a=1&amp;b=2') && str_contains($html, 'https://example.test/instagram') && str_contains($html, 'https://example.test/whatsapp'), 'URL tujuan harus tampil dan di-escape');
 check_ip_view(str_contains($html, 'data-order="3"') && str_contains($html, 'aria-label="Lihat IP untuk &lt;script&gt;'), 'Urutan angka atau label aksesibel tautan salah');
 check_ip_view(str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt;') && !str_contains($html, '<script>alert(1)</script>'), 'Label harus di-escape');
-check_ip_view(str_contains($html, 'days=7&amp;click_link='.$linkId) && str_contains($html, 'Log Aktivitas Pengunjung'), 'Tautan navigasi dan log harus tampil');
+check_ip_view(str_contains($html, 'days=7&amp;click_link='.$linkId) && !str_contains($html, '<h2>Log Aktivitas Pengunjung</h2>') && str_contains($html, 'tab=activity-log&amp;days=7'), 'Analisis dan sidebar log harus terpisah');
 check_ip_view(str_contains($html, 'ip-steps') && str_contains($html, 'aria-current="step"') && str_contains($html, 'Daftar IP') && str_contains($html, 'Riwayat klik'), 'Tahapan navigasi harus tampil');
 $selectedLink = $clicksByLink[$linkId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
@@ -48,4 +48,15 @@ check_ip_view(str_contains($html, 'Waktu tidak tersedia') && substr_count($html,
 $selectedLink = $clicksByLink[hash('sha256', json_encode(['social_click', 'instagram', null]))]; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP untuk tautan ini'), 'Tampilan tautan kosong salah');
+$tab = 'activity-log'; $days = '30'; $periodLabel = '30 hari terakhir';
+$events = [];
+for ($i = 1; $i <= 51; $i++) {
+    $events[] = ['id' => $i, 'event_type' => 'link_click', 'target_label' => 'Aktivitas '.$i,
+        'device' => 'Mobile', 'ip_address' => '192.0.2.1', 'latitude' => null, 'longitude' => null, 'created_at' => '2026-01-01 00:00:00'];
+}
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
+check_ip_view(str_contains($html, '<h2>Log Aktivitas Pengunjung</h2>') && str_contains($html, 'id="activity-table"') && !str_contains($html, 'id="ip-click-table"'), 'Tab log harus terpisah dari analisis klik');
+check_ip_view(str_contains($html, 'Aktivitas 50') && !str_contains($html, 'Aktivitas 51') && str_contains($html, 'Negara &amp; Uji'), 'Log tetap menampilkan 50 event dan negara');
+check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30') && str_contains($html, 'name="tab" value="activity-log"') && str_contains($html, '30 hari terakhir'), 'Pilihan periode dan tab log harus tetap');
+check_ip_view(str_contains($html, 'dataTables.dataTables.min.css') && str_contains($html, 'assets/js/dashboard-activity.js') && str_contains($html, 'dataTables.min.js'), 'Aset DataTables tab log tidak lengkap');
 echo "Tes tampilan bertingkat klik tautan dan IP berhasil.\n";

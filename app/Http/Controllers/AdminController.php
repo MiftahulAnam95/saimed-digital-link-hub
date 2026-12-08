@@ -61,7 +61,7 @@ final class AdminController extends Controller
         $tab = $request->query('tab', 'overview');
         // Endpoint demo yang sudah dihapus tidak boleh menangani data lama.
         if ($tab === 'geocoding') abort(404);
-        if (!in_array($tab, ['overview', 'links', 'activity'], true)) $tab = 'overview';
+        if (!in_array($tab, ['overview', 'links', 'activity', 'activity-log'], true)) $tab = 'overview';
         if ($request->isMethod('POST')) {
             $action = (string) $request->input('action', '');
             if (in_array($action, ['geocoding_test', 'geocoding_delete', 'geocoding_address'], true)) abort(404);

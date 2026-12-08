@@ -21,5 +21,6 @@ final class VisitorLocationTest extends TestCase
     public function test_admin_activity_remains_sso_protected(): void
     {
         $this->get('/?page=admin&tab=activity')->assertRedirect(route('sso.bridge'));
+        $this->get('/?page=admin&tab=activity-log')->assertRedirect(route('sso.bridge'));
     }
 }
