@@ -702,8 +702,8 @@
 .dashboard table.ip-click-table > tbody > tr > td { padding: 15px 16px; border-bottom: 1px solid #e8eff3; color: #4f6b79; font-size: 12px; vertical-align: top; overflow-wrap: anywhere; }
 .dashboard table.ip-click-table > thead > tr > th:nth-child(1) { width: 35%; }
 .dashboard table.ip-click-table > thead > tr > th:nth-child(2) { width: 20%; }
-.dashboard .ip-click-details { list-style: none; padding: 10px 0 0; margin: 0; }
-.dashboard .ip-click-details li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
-.dashboard .ip-click-details strong { white-space: nowrap; }
-.dashboard table.ip-click-table summary { color: #147ac3; cursor: pointer; font-weight: 700; }
 .dashboard .ip-click-table-wrap + .ip-click-note { margin: 12px 0 0; }
+.dashboard .ip-click-breadcrumb { margin: 0 0 12px; color: #66818e; font-size: 12px; overflow-wrap: anywhere; }
+.dashboard .ip-click-breadcrumb a { color: #147ac3; }
+.dashboard .ip-click-summary { margin: 0 0 14px; color: #4f6b79; font-size: 13px; line-height: 1.6; }
+.dashboard .ip-detail-button { display: inline-flex; text-decoration: none; white-space: nowrap; }

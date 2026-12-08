@@ -11,12 +11,27 @@ function app(string $class): object { return new class { public function forIp(m
 function check_ip_view(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir'; $notice = ''; $dbError = false;
 $allLinks = []; $daily = []; $devices = []; $browsers = []; $views = 0; $clicks = 0; $visitors = []; $events = [];
-$clicksByIp = ['groups' => [['ip' => '192.0.2.1', 'total' => 2, 'links' => [['label' => '<script>alert(1)</script>', 'count' => 2]]]], 'missing_ip_clicks' => 1];
+$clicksByLink = dashboard_clicks_by_link([
+    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00'],
+    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:01:00'],
+    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => null],
+], []);
+$linkId = hash('sha256', json_encode(['link_click', 'shop', null]));
+$ipId = hash('sha256', inet_pton('192.0.2.1'));
+$selectedLink = null; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
-check_ip_view(str_contains($html, 'Klik Tautan per IP') && str_contains($html, '192.0.2.1') && str_contains($html, '2 klik'), 'Ringkasan tidak tampil');
+check_ip_view(str_contains($html, 'Klik Tautan per IP') && str_contains($html, 'Lihat IP'), 'Daftar tautan tidak tampil');
 check_ip_view(str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt;') && !str_contains($html, '<script>alert(1)</script>'), 'Label harus di-escape');
-check_ip_view(str_contains($html, '1 klik tanpa IP valid') && str_contains($html, 'Log Aktivitas Pengunjung'), 'Peringatan dan log harus tampil');
-$clicksByIp = ['groups' => [], 'missing_ip_clicks' => 0];
+check_ip_view(str_contains($html, 'days=7&amp;click_link='.$linkId) && str_contains($html, 'Log Aktivitas Pengunjung'), 'Tautan navigasi dan log harus tampil');
+$selectedLink = $clicksByLink[$linkId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
-check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP') && !str_contains($html, 'id="ip-click-table"'), 'Tampilan kosong salah');
-echo "Tes tampilan ringkasan klik per IP berhasil.\n";
+check_ip_view(str_contains($html, '192.0.2.1') && str_contains($html, 'Detail IP') && str_contains($html, '1 klik tanpa IP valid'), 'Daftar IP atau peringatan tidak tampil');
+check_ip_view(str_contains($html, 'click_ip='.$ipId), 'Navigasi detail IP tidak tampil');
+$selectedIp = $selectedLink['ips'][$ipId];
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
+check_ip_view(str_contains($html, 'sebanyak <strong>2 kali</strong>') && str_contains($html, '01 Jan 2026 07:00:00') && str_contains($html, '01 Jan 2026 07:01:00'), 'Riwayat klik IP tidak lengkap');
+check_ip_view(str_contains($html, 'Semua tautan') && str_contains($html, 'click_link='.$linkId), 'Navigasi kembali harus ada');
+$selectedLink = $clicksByLink[hash('sha256', json_encode(['social_click', 'instagram', null]))]; $selectedIp = null;
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
+check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP untuk tautan ini'), 'Tampilan tautan kosong salah');
+echo "Tes tampilan bertingkat klik tautan dan IP berhasil.\n";

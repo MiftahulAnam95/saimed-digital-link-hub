@@ -437,39 +437,64 @@ $metricIcons = [
             </section>
 
         <?php else: ?>
-            <?php $clicksByIp = $clicksByIp ?? ['groups' => [], 'missing_ip_clicks' => 0]; ?>
+            <?php
+            $clicksByLink = $clicksByLink ?? [];
+            $selectedLink = $selectedLink ?? null;
+            $selectedIp = $selectedIp ?? null;
+            $activityUrl = static function (array $extra = []) use ($days): string {
+                return '?'.http_build_query(array_merge(['page' => 'admin', 'tab' => 'activity', 'days' => $days], $extra), '', '&', PHP_QUERY_RFC3986).'#ip-click-title';
+            };
+            ?>
             <section class="panel activity-panel ip-click-panel" aria-labelledby="ip-click-title">
                 <div class="activity-heading">
                     <p class="activity-eyebrow">RINGKASAN KLIK PENGUNJUNG</p>
                     <h2 id="ip-click-title">Klik Tautan per IP</h2>
                     <p><?= h($periodLabel) ?> · Klik tautan dan media sosial</p>
                 </div>
-                <p class="ip-click-note">Klik Detail untuk melihat jumlah klik setiap tautan. IP dapat digunakan bersama oleh beberapa pengunjung atau berubah; IP di balik proxy dapat berbeda dari IP asli.</p>
+                <nav class="ip-click-breadcrumb" aria-label="Navigasi detail klik">
+                    <?php if ($selectedLink): ?><a href="<?= h($activityUrl()) ?>">Semua tautan</a><span aria-hidden="true"> / </span><?php else: ?><strong>Semua tautan</strong><?php endif; ?>
+                    <?php if ($selectedLink && $selectedIp): ?><a href="<?= h($activityUrl(['click_link' => $selectedLink['id']])) ?>"><?= h($selectedLink['label']) ?></a><span aria-hidden="true"> / </span><strong><?= h($selectedIp['ip']) ?></strong>
+                    <?php elseif ($selectedLink): ?><strong><?= h($selectedLink['label']) ?></strong><?php endif; ?>
+                </nav>
+                <p class="ip-click-note">IP dapat digunakan bersama oleh beberapa pengunjung atau berubah; IP di balik proxy dapat berbeda dari IP asli.</p>
                 <?php if ($dbError): ?>
                     <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
-                <?php elseif (!$clicksByIp['groups']): ?>
-                    <p class="activity-empty">Belum ada klik dengan alamat IP dalam periode ini.</p>
-                <?php else: ?>
-                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Tabel klik tautan per IP">
-                        <table id="ip-click-table" class="display ip-click-table">
-                            <thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail Tautan</th></tr></thead>
-                            <tbody>
-                                <?php foreach ($clicksByIp['groups'] as $group): ?>
-                                    <tr><td><?= h($group['ip']) ?></td><td><?= (int) $group['total'] ?></td><td>
-                                        <details><summary>Detail tautan</summary>
-                                            <ul class="ip-click-details">
-                                                <?php foreach ($group['links'] as $linkDetail): ?>
-                                                    <li><span><?= h($linkDetail['label']) ?></span><strong><?= (int) $linkDetail['count'] ?> klik</strong></li>
-                                                <?php endforeach; ?>
-                                            </ul>
-                                        </details>
-                                    </td></tr>
+                <?php elseif ($selectedLink && $selectedIp): ?>
+                    <p class="ip-click-summary"><strong><?= h($selectedIp['ip']) ?></strong> mengklik <strong><?= h($selectedLink['label']) ?></strong> sebanyak <strong><?= (int) $selectedIp['total'] ?> kali</strong> dalam periode ini.</p>
+                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Riwayat klik IP">
+                        <table id="ip-click-table" class="display ip-click-table" data-mode="history">
+                            <thead><tr><th>Waktu klik (WIB)</th></tr></thead>
+                            <tbody><?php foreach ($selectedIp['times'] as $time): ?><tr><td data-order="<?= h($time ?? '') ?>"><?= h(dashboard_wib($time, 'd M Y H:i:s') ?: 'Waktu tidak tersedia') ?></td></tr><?php endforeach; ?></tbody>
+                        </table>
+                    </div>
+                <?php elseif ($selectedLink): ?>
+                    <p class="ip-click-summary"><strong><?= h($selectedLink['label']) ?></strong> · <?= (int) $selectedLink['total'] ?> klik keseluruhan. Pilih IP untuk melihat riwayatnya.</p>
+                    <?php if (!$selectedLink['ips']): ?><p class="activity-empty">Belum ada klik dengan alamat IP untuk tautan ini.</p>
+                    <?php else: ?>
+                        <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Daftar IP yang mengklik tautan">
+                            <table id="ip-click-table" class="display ip-click-table" data-mode="ips">
+                                <thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>
+                                <?php foreach ($selectedLink['ips'] as $ip): ?>
+                                    <tr><td><?= h($ip['ip']) ?></td><td><?= (int) $ip['total'] ?></td><td><a class="button ip-detail-button" href="<?= h($activityUrl(['click_link' => $selectedLink['id'], 'click_ip' => $ip['id']])) ?>">Detail IP</a></td></tr>
                                 <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($selectedLink['missing_ip_clicks'] > 0): ?><p class="ip-click-note"><?= (int) $selectedLink['missing_ip_clicks'] ?> klik tanpa IP valid termasuk total tautan, tetapi tidak dimasukkan ke daftar IP.</p><?php endif; ?>
+                <?php elseif (!$clicksByLink): ?><p class="activity-empty">Belum ada tautan untuk ditampilkan.</p>
+                <?php else: ?>
+                    <p class="ip-click-summary">Pilih tautan untuk melihat IP yang mengkliknya.</p>
+                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Daftar klik per tautan">
+                        <table id="ip-click-table" class="display ip-click-table" data-mode="links">
+                            <thead><tr><th>Tautan</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>
+                            <?php foreach ($clicksByLink as $link): ?>
+                                <tr><td><?= h($link['label']) ?></td><td><?= (int) $link['total'] ?></td><td><a class="button ip-detail-button" href="<?= h($activityUrl(['click_link' => $link['id']])) ?>">Lihat IP</a></td></tr>
+                            <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                 <?php endif; ?>
-                <?php if ($clicksByIp['missing_ip_clicks'] > 0): ?><p class="ip-click-note"><?= (int) $clicksByIp['missing_ip_clicks'] ?> klik tanpa IP valid tidak dimasukkan ke ringkasan per IP.</p><?php endif; ?>
             </section>
             <section class="panel activity-panel">
                 <div class="activity-heading">
