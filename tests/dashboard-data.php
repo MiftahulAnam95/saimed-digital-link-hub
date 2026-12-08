@@ -45,7 +45,7 @@ $events = [
     ['event_type' => 'link_action', 'ip_address' => '192.0.2.1'],
     ['event_type' => 'link_click', 'ip_address' => '192.0.2.1', 'link_key' => 'shop', 'is_demo' => 1],
 ];
-$groups = dashboard_clicks_by_link($events, [['key' => 'shop', 'title' => 'Toko'], ['key' => 'empty', 'title' => 'Belum diklik']]);
+$groups = dashboard_clicks_by_link($events, [['key' => 'shop', 'title' => 'Toko', 'icon' => 'shopee', 'url' => 'https://example.test/shop'], ['key' => 'empty', 'title' => 'Belum diklik']], ['instagram' => 'https://example.test/ig', 'whatsapp-social' => 'https://example.test/wa']);
 $shopId = hash('sha256', json_encode(['link_click', 'shop', null]));
 $socialId = hash('sha256', json_encode(['social_click', 'shop', null]));
 $ipId = hash('sha256', inet_pton('2001:db8::1'));
@@ -53,6 +53,10 @@ expect_data($groups[$shopId]['label'] === 'Toko' && $groups[$shopId]['total'] ==
 expect_data(count($groups[$shopId]['ips']) === 1 && $groups[$shopId]['ips'][$ipId]['total'] === 2, 'IP setara harus dikelompokkan');
 expect_data($groups[$shopId]['ips'][$ipId]['times'] === ['2026-01-02 00:00:00', '2026-01-01 00:00:00'], 'Waktu klik harus lengkap dan berurutan');
 expect_data($groups[$socialId]['total'] === 1, 'Tautan sosial dengan kunci sama harus terpisah');
+expect_data($groups[$shopId]['url'] === 'https://example.test/shop' && $groups[$shopId]['icon'] === 'shopee', 'Metadata tautan terkini salah');
+expect_data($groups[$socialId]['url'] === '' && $groups[$socialId]['icon'] === 'link', 'Event historis tanpa metadata harus fallback');
+$instagramId = hash('sha256', json_encode(['social_click', 'instagram', null]));
+expect_data($groups[$instagramId]['url'] === 'https://example.test/ig' && $groups[$instagramId]['icon'] === 'instagram', 'Metadata sosial salah');
 $emptyId = hash('sha256', json_encode(['link_click', 'empty', null]));
 expect_data($groups[$emptyId]['total'] === 0 && $groups[$emptyId]['ips'] === [], 'Tautan tanpa klik tetap tampil');
 expect_data(count(dashboard_clicks_by_link([], [])) === 2, 'Sosial bawaan harus tetap tampil');

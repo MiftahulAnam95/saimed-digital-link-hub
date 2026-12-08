@@ -77,7 +77,7 @@ final class AdminController extends Controller
         $requestedDays = $request->query('days', '7');
         require app_path('Support/admin-stats.php');
         if ($tab === 'activity') {
-            $clicksByLink = dashboard_clicks_by_link($events, $allLinks);
+            $clicksByLink = dashboard_clicks_by_link($events, $allLinks, ['instagram' => INSTAGRAM, 'whatsapp-social' => WHATSAPP]);
             $linkParam = $request->query('click_link');
             $ipParam = $request->query('click_ip');
             $selectedLink = is_string($linkParam) && preg_match('/^[a-f0-9]{64}$/D', $linkParam) ? ($clicksByLink[$linkParam] ?? null) : null;

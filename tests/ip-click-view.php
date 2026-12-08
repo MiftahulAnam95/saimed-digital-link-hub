@@ -5,8 +5,9 @@ require __DIR__.'/../app/Support/dashboard-data.php';
 require __DIR__.'/../app/Support/dashboard-chart.php';
 function h(mixed $value): string { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 function public_path(string $path): string { return __DIR__.'/../public/'.$path; }
-function avatar(bool $small = false): void { echo '<span>avatar</span>'; }
-function token_input(): void {}
+function uploaded_icon_path(string $name): ?string { return $name === 'uploads/example.png' ? '/tmp/example.png' : null; }
+require __DIR__.'/../app/Support/views.php';
+function csrf_token(): string { return 'test-token'; }
 function app(string $class): object { return new class { public function forIp(mixed $ip): ?string { return null; } }; }
 function check_ip_view(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir'; $notice = ''; $dbError = false;
@@ -15,12 +16,15 @@ $clicksByLink = dashboard_clicks_by_link([
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00'],
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:01:00'],
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => null],
-], []);
+], [['key' => 'shop', 'title' => '<script>alert(1)</script>', 'url' => 'https://example.test/?a=1&b=2', 'icon' => 'shopee'], ['key' => 'custom', 'title' => 'Tautan kustom', 'url' => 'https://example.test/custom', 'icon' => 'uploads/example.png']], ['instagram' => 'https://example.test/instagram', 'whatsapp-social' => 'https://example.test/whatsapp']);
 $linkId = hash('sha256', json_encode(['link_click', 'shop', null]));
 $ipId = hash('sha256', inet_pton('192.0.2.1'));
 $selectedLink = null; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'Klik Tautan per IP') && str_contains($html, 'Lihat IP') && str_contains($html, 'ip-period-badge') && str_contains($html, 'ip-count-badge'), 'Daftar tautan dan ringkasan visual tidak tampil');
+check_ip_view(str_contains($html, '<th>Nama Tautan</th><th>URL Tujuan</th><th>Total Klik</th><th>Detail</th>'), 'Urutan kolom tautan salah');
+check_ip_view(str_contains($html, 'assets/images/icons/shopee.svg') && str_contains($html, 'assets/images/icons/instagram.svg') && str_contains($html, 'assets/images/icons/whatsapp.svg') && str_contains($html, '?api=icon&amp;file=uploads%2Fexample.png'), 'Logo tautan dan sosial harus menggunakan ikon yang dikonfigurasi');
+check_ip_view(str_contains($html, 'https://example.test/?a=1&amp;b=2') && str_contains($html, 'https://example.test/instagram') && str_contains($html, 'https://example.test/whatsapp'), 'URL tujuan harus tampil dan di-escape');
 check_ip_view(str_contains($html, 'data-order="3"') && str_contains($html, 'aria-label="Lihat IP untuk &lt;script&gt;'), 'Urutan angka atau label aksesibel tautan salah');
 check_ip_view(str_contains($html, '&lt;script&gt;alert(1)&lt;/script&gt;') && !str_contains($html, '<script>alert(1)</script>'), 'Label harus di-escape');
 check_ip_view(str_contains($html, 'days=7&amp;click_link='.$linkId) && str_contains($html, 'Log Aktivitas Pengunjung'), 'Tautan navigasi dan log harus tampil');

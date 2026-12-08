@@ -57,21 +57,21 @@ function dashboard_event_label(array $event, string $fallback = ''): string
 }
 
 /** Ringkas klik berdasarkan tautan, lalu IP; data sudah dibatasi periode oleh pemanggil. */
-function dashboard_clicks_by_link(array $events, array $links): array
+function dashboard_clicks_by_link(array $events, array $links, array $socialUrls = []): array
 {
     $groups = [];
-    $addLink = static function (string $type, string $key, string $label) use (&$groups): string {
+    $addLink = static function (string $type, string $key, string $label, string $icon = 'link', string $url = '') use (&$groups): string {
         // Kunci dan jenis event membedakan tautan resmi dari tombol sosial.
         $id = hash('sha256', json_encode([$type, $key !== '' ? $key : null, $key === '' ? $label : null], JSON_INVALID_UTF8_SUBSTITUTE));
-        if (!isset($groups[$id])) $groups[$id] = ['id' => $id, 'label' => $label !== '' ? $label : ($key !== '' ? $key : 'Tautan tidak diketahui'), 'total' => 0, 'missing_ip_clicks' => 0, 'ips' => []];
+        if (!isset($groups[$id])) $groups[$id] = ['id' => $id, 'label' => $label !== '' ? $label : ($key !== '' ? $key : 'Tautan tidak diketahui'), 'icon' => $icon, 'url' => $url, 'total' => 0, 'missing_ip_clicks' => 0, 'ips' => []];
         return $id;
     };
     foreach ($links as $link) {
         $key = (string) ($link['key'] ?? '');
-        if ($key !== '') $addLink('link_click', $key, trim((string) ($link['title'] ?? '')));
+        if ($key !== '') $addLink('link_click', $key, trim((string) ($link['title'] ?? '')), (string) ($link['icon'] ?? 'link'), (string) ($link['url'] ?? ''));
     }
-    $addLink('social_click', 'instagram', 'Instagram Profil');
-    $addLink('social_click', 'whatsapp-social', 'WhatsApp Profil');
+    $addLink('social_click', 'instagram', 'Instagram Profil', 'instagram', (string) ($socialUrls['instagram'] ?? ''));
+    $addLink('social_click', 'whatsapp-social', 'WhatsApp Profil', 'whatsapp', (string) ($socialUrls['whatsapp-social'] ?? ''));
     foreach ($events as $event) {
         $type = $event['event_type'] ?? '';
         if (!in_array($type, ['link_click', 'social_click'], true) || !empty($event['is_demo'])) continue;
