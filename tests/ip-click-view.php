@@ -12,6 +12,12 @@ function app(string $class): object { return new class { public function forIp(m
 function check_ip_view(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir'; $notice = ''; $dbError = false;
 $allLinks = []; $daily = []; $devices = []; $browsers = []; $views = 0; $clicks = 0; $visitors = []; $events = [];
+foreach (['7', '30', 'all'] as $overviewDays) {
+    $tab = 'overview'; $days = $overviewDays; $periodLabel = $days === 'all' ? 'Semua waktu' : $days.' hari terakhir';
+    ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $overviewHtml = ob_get_clean();
+    check_ip_view(str_contains($overviewHtml, '<h2>Aktivitas Terbaru</h2></div><a class="panel-link" href="?page=admin&amp;tab=activity-log&amp;days='.$overviewDays.'">Lihat semua'), 'Lihat semua harus membuka Log Aktivitas dan mempertahankan periode');
+}
+$tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir';
 $clicksByLink = dashboard_clicks_by_link([
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'id' => 17, 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2', 'longitude' => '106.8'],
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'id' => 18, 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:01:00', 'device' => '<script>device</script>', 'latitude' => '999', 'longitude' => '106.8'],
