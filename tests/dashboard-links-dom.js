@@ -131,18 +131,18 @@ async function main() {
     assert.equal(style('.links-table td')[property], style('.activity-table td')[property], `Baris harus sama: ${property}`);
   }
   const expected = {
-    '.link-status.is-active': 'rgb(8, 122, 84)',
+    '.link-status.is-active': 'rgb(16, 185, 129)',
     '.link-status.is-inactive': 'rgb(82, 101, 116)',
-    '.button.edit-link-trigger': 'rgb(8, 117, 193)',
-    '.button.danger': 'rgb(181, 54, 49)',
+    '.button.edit-link-trigger': 'rgb(37, 99, 235)',
+    '.button.danger': 'rgb(225, 29, 72)',
   };
   for (const [selector, color] of Object.entries(expected)) {
     assert.equal(style(selector).backgroundColor, color, `${selector} harus memakai warna isi`);
-    assert.equal(style(selector).color, 'rgb(255, 255, 255)');
+    assert.equal(style(selector).color, selector === '.link-status.is-active' ? 'rgb(6, 60, 48)' : 'rgb(255, 255, 255)');
   }
   assert.equal(style('.link-row-actions').gap, '8px', 'Jarak tombol harus konsisten');
   assert.equal(style('.button.edit-link-trigger').minHeight, '36px');
-  assert.equal(style('.button.edit-link-trigger').borderRadius, '13px');
+  assert.equal(style('.button.edit-link-trigger').borderRadius, '8px');
   assert.equal(style('.button.danger').minHeight, style('.button.edit-link-trigger').minHeight);
   assert.equal(style('.button.danger').borderRadius, style('.button.edit-link-trigger').borderRadius);
   assert.equal(style('.link-status.is-active').padding, '7px 11px');
