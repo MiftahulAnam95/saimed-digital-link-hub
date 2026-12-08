@@ -84,9 +84,15 @@ function dashboard_clicks_by_link(array $events, array $links, array $socialUrls
             continue;
         }
         $ipId = hash('sha256', $packed);
-        if (!isset($groups[$id]['ips'][$ipId])) $groups[$id]['ips'][$ipId] = ['id' => $ipId, 'ip' => inet_ntop($packed), 'total' => 0, 'times' => []];
+        if (!isset($groups[$id]['ips'][$ipId])) $groups[$id]['ips'][$ipId] = ['id' => $ipId, 'ip' => inet_ntop($packed), 'total' => 0, 'events' => []];
         $groups[$id]['ips'][$ipId]['total']++;
-        $groups[$id]['ips'][$ipId]['times'][] = $event['created_at'] ?? null;
+        $groups[$id]['ips'][$ipId]['events'][] = [
+            'id' => $event['id'] ?? null,
+            'created_at' => $event['created_at'] ?? null,
+            'device' => $event['device'] ?? null,
+            'latitude' => $event['latitude'] ?? null,
+            'longitude' => $event['longitude'] ?? null,
+        ];
     }
     foreach ($groups as &$group) {
         uasort($group['ips'], static fn(array $a, array $b): int => ($b['total'] <=> $a['total']) ?: strcmp($a['ip'], $b['ip']));

@@ -36,7 +36,7 @@ expect_data(dashboard_event_label(['event_type' => 'link_click']) === '' && dash
 $row = dashboard_csv_row(['created_at' => '2026-01-01 00:00:00', 'event_type' => 'link_click', 'target_label' => '=cmd', 'device' => 'Mobile', 'visitor_id' => 'secret']);
 expect_data($row === ['2026-01-01 07:00:00', 'link_click', "'=cmd", 'Mobile'], 'Kolom ekspor salah atau membocorkan ID');
 $events = [
-    ['event_type' => 'link_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Toko lama', 'created_at' => '2026-01-02 00:00:00'],
+    ['id' => 123, 'event_type' => 'link_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Toko lama', 'created_at' => '2026-01-02 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2000000', 'longitude' => '106.8000000'],
     ['event_type' => 'link_click', 'ip_address' => '2001:0db8:0:0:0:0:0:1', 'link_key' => 'shop', 'target_label' => 'Toko lebih lama', 'created_at' => '2026-01-01 00:00:00'],
     ['event_type' => 'link_click', 'ip_address' => null, 'link_key' => 'shop'],
     ['event_type' => 'social_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Media sosial'],
@@ -51,7 +51,9 @@ $socialId = hash('sha256', json_encode(['social_click', 'shop', null]));
 $ipId = hash('sha256', inet_pton('2001:db8::1'));
 expect_data($groups[$shopId]['label'] === 'Toko' && $groups[$shopId]['total'] === 3 && $groups[$shopId]['missing_ip_clicks'] === 1, 'Total tautan atau IP kosong salah');
 expect_data(count($groups[$shopId]['ips']) === 1 && $groups[$shopId]['ips'][$ipId]['total'] === 2, 'IP setara harus dikelompokkan');
-expect_data($groups[$shopId]['ips'][$ipId]['times'] === ['2026-01-02 00:00:00', '2026-01-01 00:00:00'], 'Waktu klik harus lengkap dan berurutan');
+$history = $groups[$shopId]['ips'][$ipId]['events'];
+expect_data(count($history) === 2 && $history[0] === ['id' => 123, 'created_at' => '2026-01-02 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2000000', 'longitude' => '106.8000000'], 'Detail klik harus berasal dari event yang sama');
+expect_data($history[1] === ['id' => null, 'created_at' => '2026-01-01 00:00:00', 'device' => null, 'latitude' => null, 'longitude' => null], 'Event lama tanpa perangkat atau koordinat harus tetap tersedia');
 expect_data($groups[$socialId]['total'] === 1, 'Tautan sosial dengan kunci sama harus terpisah');
 expect_data($groups[$shopId]['url'] === 'https://example.test/shop' && $groups[$shopId]['icon'] === 'shopee', 'Metadata tautan terkini salah');
 expect_data($groups[$socialId]['url'] === '' && $groups[$socialId]['icon'] === 'link', 'Event historis tanpa metadata harus fallback');

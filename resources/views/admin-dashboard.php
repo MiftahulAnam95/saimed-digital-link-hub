@@ -472,10 +472,22 @@ $metricIcons = [
                         <div class="ip-context-total"><span>Total klik IP</span><strong><?= (int) $selectedIp['total'] ?></strong><span>pada periode ini</span></div>
                     </div>
                     <h3 class="ip-table-title">Riwayat klik <span>Waktu Indonesia Barat</span></h3>
-                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Riwayat klik IP">
+                    <p class="ip-history-hint">Negara berdasarkan perkiraan IP. Lokasi berasal dari browser pengunjung; membuka peta mengirim koordinat ke Google.</p>
+                    <?php $historyCountry = app(\App\Services\VisitorCountry::class)->forIp($selectedIp['ip']) ?? '—'; ?>
+                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Riwayat klik IP; geser ke samping untuk melihat seluruh kolom">
                         <table id="ip-click-table" class="display ip-click-table" data-mode="history">
-                            <thead><tr><th>Waktu klik (WIB)</th></tr></thead>
-                            <tbody><?php foreach ($selectedIp['times'] as $time): ?><tr><td data-order="<?= h($time ?? '') ?>"><?= h(dashboard_wib($time, 'd M Y H:i:s') ?: 'Waktu tidak tersedia') ?></td></tr><?php endforeach; ?></tbody>
+                            <thead><tr><th>Jenis Perangkat</th><th>Waktu klik (WIB)</th><th>Negara</th><th>Alamat</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($selectedIp['events'] as $clickEvent): ?>
+                                    <?php $time = $clickEvent['created_at'] ?? null; $mapUrl = dashboard_location_maps_url($clickEvent['latitude'] ?? null, $clickEvent['longitude'] ?? null); ?>
+                                    <tr>
+                                        <td><?= h(($clickEvent['device'] ?? '') ?: '—') ?></td>
+                                        <td data-order="<?= h($time ?? '') ?>"><?= h(dashboard_wib($time, 'd M Y H:i:s') ?: 'Waktu tidak tersedia') ?></td>
+                                        <td><?= h($historyCountry) ?></td>
+                                        <td><?php if ($mapUrl !== null): ?><a class="button activity-map-link" href="<?= h($mapUrl) ?>" target="_blank" rel="noopener noreferrer" aria-label="Lihat lokasi aktivitas <?= (int) ($clickEvent['id'] ?? 0) ?> di Google Maps (tab baru)">Lihat di Google Maps ↗</a><?php else: ?>—<?php endif; ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
                         </table>
                     </div>
                 <?php elseif ($selectedLink): ?>
