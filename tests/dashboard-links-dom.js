@@ -132,6 +132,16 @@ async function main() {
   assert.equal(plain.window.getComputedStyle(plain.window.document.querySelector('td:nth-child(6)')).textAlign, 'left');
   plain.window.close();
   alignment.window.close();
+  // Logo baru khusus sidebar tidak memiliki border atau bayangan.
+  const sidebar = new JSDOM('<style></style><div class="dashboard"><div class="sidebar-brand"><img class="sidebar-logo" src="assets/images/saimed-sidebar-logo.png" alt="Logo SAIMED"></div></div>');
+  sidebar.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/css/admin.css'].map(read).join('\n');
+  const sidebarLogo = sidebar.window.getComputedStyle(sidebar.window.document.querySelector('.sidebar-logo'));
+  assert.equal(sidebarLogo.width, '44px');
+  assert.equal(sidebarLogo.height, '44px');
+  assert.equal(sidebarLogo.borderWidth, '0px');
+  assert.equal(sidebarLogo.boxShadow, 'none');
+  assert.equal(sidebarLogo.objectFit, 'contain');
+  sidebar.window.close();
   // Jarak hanya pada petunjuk urutan di luar form, bukan petunjuk di dialog.
   const hints = new JSDOM('<style></style><div class="dashboard"><section class="panel links-panel"><p class="add-link-hint">Urutan</p><p class="links-scroll-hint">Geser</p><div class="links-table-wrap"></div><form class="add-link-form"><p class="add-link-hint">Logo</p></form></section></div>');
   hints.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/css/admin.css'].map(read).join('\n');

@@ -22,6 +22,7 @@ $ipId = hash('sha256', inet_pton('192.0.2.1'));
 $selectedLink = null; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'Klik Tautan per IP') && str_contains($html, 'Lihat IP') && str_contains($html, 'ip-period-badge') && str_contains($html, 'ip-count-badge'), 'Daftar tautan dan ringkasan visual tidak tampil');
+check_ip_view(str_contains($html, '<img class="sidebar-logo" src="assets/images/saimed-sidebar-logo.png" alt="Logo SAIMED"') && !str_contains($html, 'class="brand-avatar brand-avatar--compact"'), 'Sidebar harus memakai logo baru tanpa bingkai avatar');
 check_ip_view(str_contains($html, '<div class="sidebar-status">SAIMED DIGITAL HUB</div>') && !str_contains($html, 'Semua tautan dan aktivitas<br>di satu tempat.'), 'Footer sidebar harus hanya menampilkan SAIMED DIGITAL HUB');
 check_ip_view(str_contains($html, '<th>Nama Tautan</th><th>URL Tujuan</th><th>Total Klik</th><th>Detail</th>'), 'Urutan kolom tautan salah');
 check_ip_view(str_contains($html, 'assets/images/icons/shopee.svg') && str_contains($html, 'assets/images/icons/instagram.svg') && str_contains($html, 'assets/images/icons/whatsapp.svg') && str_contains($html, '?api=icon&amp;file=uploads%2Fexample.png'), 'Logo tautan dan sosial harus menggunakan ikon yang dikonfigurasi');

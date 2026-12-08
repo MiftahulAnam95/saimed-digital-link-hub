@@ -73,7 +73,7 @@ $metricIcons = [
     <a class="dash-skip-link" href="#dashboard-content">Lewati ke konten utama</a>
     <aside class="dash-sidebar" aria-label="Sidebar dashboard">
         <div class="sidebar-brand">
-            <?php avatar(true); ?>
+            <img class="sidebar-logo" src="assets/images/saimed-sidebar-logo.png" alt="Logo SAIMED" width="44" height="44">
             <div class="sidebar-brand-copy">
                 <strong>SAIMED</strong>
                 <span>Digital Link Hub</span>
