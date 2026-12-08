@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 const read = file => fs.readFileSync(file, 'utf8');
-const rows = Array.from({ length: 15 }, (_, i) => `<tr><td>192.0.2.${i + 1}</td><td>${15 - i}</td><td><a href="?page=admin&tab=activity&click_ip=${i}">Detail IP</a></td></tr>`).join('');
+const rows = Array.from({ length: 15 }, (_, i) => `<tr><td>192.0.2.${i + 1}</td><td data-order="${15 - i}"><span class="ip-count-badge">${15 - i} klik</span></td><td><a href="?page=admin&tab=activity&click_ip=${i}">Detail IP</a></td></tr>`).join('');
 const markup = `<!doctype html><body><div class="ip-click-table-wrap" tabindex="0" aria-label="Daftar IP"><table id="ip-click-table" data-mode="ips"><thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div><div class="activity-table-wrap"><table id="activity-table"><thead><tr><th>Waktu</th></tr></thead><tbody></tbody></table></div></body>`;
 function makeDom(html, libs) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/' });
@@ -20,6 +20,8 @@ const table = jQuery('#ip-click-table').DataTable();
 assert.equal(table.rows().count(), 15);
 assert.equal(document.querySelectorAll('#ip-click-table tbody tr').length, 10);
 assert.match(document.querySelector('#ip-click-table a').href, /click_ip=0/);
+table.order([1, 'asc']).draw();
+assert.match(document.querySelector('#ip-click-table tbody tr td').textContent, /192\.0\.2\.15/, 'Pengurutan jumlah klik tetap numerik');
 table.search('192.0.2.15').draw();
 assert.equal(table.rows({ search: 'applied' }).count(), 1);
 assert.equal(document.querySelector('.ip-click-table-wrap .dt-layout-table').getAttribute('aria-label'), 'Daftar IP');
