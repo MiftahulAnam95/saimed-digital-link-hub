@@ -35,4 +35,20 @@ expect_data(dashboard_event_label(['event_type' => 'social_click', 'target_label
 expect_data(dashboard_event_label(['event_type' => 'link_click']) === '' && dashboard_event_label(['event_type' => 'link_click'], 'Halaman publik') === 'Halaman publik', 'Fallback non-view harus tetap');
 $row = dashboard_csv_row(['created_at' => '2026-01-01 00:00:00', 'event_type' => 'link_click', 'target_label' => '=cmd', 'device' => 'Mobile', 'visitor_id' => 'secret']);
 expect_data($row === ['2026-01-01 07:00:00', 'link_click', "'=cmd", 'Mobile'], 'Kolom ekspor salah atau membocorkan ID');
+$clicks = dashboard_clicks_by_ip([
+    ['event_type' => 'link_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Toko terbaru'],
+    ['event_type' => 'link_click', 'ip_address' => '2001:0db8:0:0:0:0:0:1', 'link_key' => 'shop', 'target_label' => 'Toko lama'],
+    ['event_type' => 'social_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Media sosial'],
+    ['event_type' => 'social_click', 'ip_address' => '192.0.2.1', 'link_key' => 'instagram', 'target_label' => 'Instagram'],
+    ['event_type' => 'link_click', 'ip_address' => null, 'target_label' => 'Tanpa IP'],
+    ['event_type' => 'link_click', 'ip_address' => 'tidak valid', 'target_label' => 'IP rusak'],
+    ['event_type' => 'view', 'ip_address' => '192.0.2.1'],
+    ['event_type' => 'link_action', 'ip_address' => '192.0.2.1'],
+    ['event_type' => 'link_click', 'ip_address' => '192.0.2.1', 'is_demo' => 1],
+]);
+expect_data(count($clicks['groups']) === 2 && $clicks['missing_ip_clicks'] === 2, 'Ringkasan IP dan klik tanpa IP salah');
+expect_data($clicks['groups'][0]['ip'] === '2001:db8::1' && $clicks['groups'][0]['total'] === 3, 'IP setara dan total klik salah');
+expect_data($clicks['groups'][0]['links'] === [['label' => 'Toko terbaru', 'count' => 2], ['label' => 'Media sosial', 'count' => 1]], 'Detail tautan atau pemisahan sosial salah');
+expect_data($clicks['groups'][1]['total'] === 1, 'Event non-klik atau demo ikut dihitung');
+expect_data(dashboard_clicks_by_ip([]) === ['groups' => [], 'missing_ip_clicks' => 0], 'Ringkasan kosong salah');
 echo "Tes data dashboard berhasil.\n";

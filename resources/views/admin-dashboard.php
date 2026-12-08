@@ -437,6 +437,40 @@ $metricIcons = [
             </section>
 
         <?php else: ?>
+            <?php $clicksByIp = $clicksByIp ?? ['groups' => [], 'missing_ip_clicks' => 0]; ?>
+            <section class="panel activity-panel ip-click-panel" aria-labelledby="ip-click-title">
+                <div class="activity-heading">
+                    <p class="activity-eyebrow">RINGKASAN KLIK PENGUNJUNG</p>
+                    <h2 id="ip-click-title">Klik Tautan per IP</h2>
+                    <p><?= h($periodLabel) ?> · Klik tautan dan media sosial</p>
+                </div>
+                <p class="ip-click-note">Klik Detail untuk melihat jumlah klik setiap tautan. IP dapat digunakan bersama oleh beberapa pengunjung atau berubah; IP di balik proxy dapat berbeda dari IP asli.</p>
+                <?php if ($dbError): ?>
+                    <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
+                <?php elseif (!$clicksByIp['groups']): ?>
+                    <p class="activity-empty">Belum ada klik dengan alamat IP dalam periode ini.</p>
+                <?php else: ?>
+                    <div class="ip-click-table-wrap" tabindex="0" role="region" aria-label="Tabel klik tautan per IP">
+                        <table id="ip-click-table" class="display ip-click-table">
+                            <thead><tr><th>Alamat IP</th><th>Total Klik</th><th>Detail Tautan</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($clicksByIp['groups'] as $group): ?>
+                                    <tr><td><?= h($group['ip']) ?></td><td><?= (int) $group['total'] ?></td><td>
+                                        <details><summary>Detail tautan</summary>
+                                            <ul class="ip-click-details">
+                                                <?php foreach ($group['links'] as $linkDetail): ?>
+                                                    <li><span><?= h($linkDetail['label']) ?></span><strong><?= (int) $linkDetail['count'] ?> klik</strong></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </details>
+                                    </td></tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+                <?php if ($clicksByIp['missing_ip_clicks'] > 0): ?><p class="ip-click-note"><?= (int) $clicksByIp['missing_ip_clicks'] ?> klik tanpa IP valid tidak dimasukkan ke ringkasan per IP.</p><?php endif; ?>
+            </section>
             <section class="panel activity-panel">
                 <div class="activity-heading">
                     <p class="activity-eyebrow">AKTIVITAS PENGUNJUNG</p>

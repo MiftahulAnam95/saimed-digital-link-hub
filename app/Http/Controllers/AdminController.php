@@ -76,6 +76,7 @@ final class AdminController extends Controller
         $noticeType = $request->session()->get('notice_type', '');
         $requestedDays = $request->query('days', '7');
         require app_path('Support/admin-stats.php');
+        if ($tab === 'activity') $clicksByIp = dashboard_clicks_by_ip($events);
         return response()->view('admin-dashboard', get_defined_vars())->header('Cache-Control', 'no-store, private');
     }
 
