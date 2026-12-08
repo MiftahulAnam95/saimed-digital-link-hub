@@ -780,3 +780,14 @@
 .dashboard table.ip-click-table[data-mode="ips"] > tbody > tr > td:nth-child(3) { text-align: center; }
 .dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(2) .dt-column-header,
 .dashboard table.ip-click-table[data-mode="ips"] > thead > tr > th:nth-child(3) .dt-column-header { justify-content: center; }
+
+/* Riwayat klik: perangkat, waktu, negara dan lokasi berbagi ruang dengan rapi. */
+.dashboard table.ip-click-table[data-mode="history"],
+.dashboard table.dataTable.ip-click-table[data-mode="history"] { min-width: 700px; }
+.dashboard table.ip-click-table[data-mode="history"] colgroup col:nth-child(1), .dashboard table.ip-click-table[data-mode="history"] > thead > tr > th:nth-child(1) { width: 22%; }
+.dashboard table.ip-click-table[data-mode="history"] colgroup col:nth-child(2), .dashboard table.ip-click-table[data-mode="history"] > thead > tr > th:nth-child(2) { width: 28%; }
+.dashboard table.ip-click-table[data-mode="history"] colgroup col:nth-child(3), .dashboard table.ip-click-table[data-mode="history"] > thead > tr > th:nth-child(3) { width: 22%; }
+.dashboard table.ip-click-table[data-mode="history"] colgroup col:nth-child(4), .dashboard table.ip-click-table[data-mode="history"] > thead > tr > th:nth-child(4) { width: 28%; }
+.dashboard table.ip-click-table[data-mode="history"] td { white-space: normal; overflow-wrap: anywhere; }
+.dashboard table.ip-click-table[data-mode="history"] a.activity-map-link { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+.dashboard .ip-click-panel p.ip-history-hint { margin: -6px 0 16px; color: #778e9a; font-size: 11px; line-height: 1.55; }

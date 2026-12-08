@@ -8,13 +8,13 @@ function public_path(string $path): string { return __DIR__.'/../public/'.$path;
 function uploaded_icon_path(string $name): ?string { return $name === 'uploads/example.png' ? '/tmp/example.png' : null; }
 require __DIR__.'/../app/Support/views.php';
 function csrf_token(): string { return 'test-token'; }
-function app(string $class): object { return new class { public function forIp(mixed $ip): ?string { return null; } }; }
+function app(string $class): object { return new class { public function forIp(mixed $ip): ?string { return $ip === '192.0.2.1' ? 'Negara & Uji' : null; } }; }
 function check_ip_view(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir'; $notice = ''; $dbError = false;
 $allLinks = []; $daily = []; $devices = []; $browsers = []; $views = 0; $clicks = 0; $visitors = []; $events = [];
 $clicksByLink = dashboard_clicks_by_link([
-    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00'],
-    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:01:00'],
+    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'id' => 17, 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2', 'longitude' => '106.8'],
+    ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'id' => 18, 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:01:00', 'device' => '<script>device</script>', 'latitude' => '999', 'longitude' => '106.8'],
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'ip_address' => null],
 ], [['key' => 'shop', 'title' => '<script>alert(1)</script>', 'url' => 'https://example.test/?a=1&b=2', 'icon' => 'shopee'], ['key' => 'custom', 'title' => 'Tautan kustom', 'url' => 'https://example.test/custom', 'icon' => 'uploads/example.png']], ['instagram' => 'https://example.test/instagram', 'whatsapp-social' => 'https://example.test/whatsapp']);
 $linkId = hash('sha256', json_encode(['link_click', 'shop', null]));
@@ -37,7 +37,14 @@ check_ip_view(str_contains($html, 'click_ip='.$ipId) && str_contains($html, 'hre
 $selectedIp = $selectedLink['ips'][$ipId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'Total klik IP') && str_contains($html, '<strong>2</strong>') && str_contains($html, '01 Jan 2026 07:00:00') && str_contains($html, '01 Jan 2026 07:01:00'), 'Riwayat klik IP tidak lengkap');
+check_ip_view(str_contains($html, '<th>Jenis Perangkat</th><th>Waktu klik (WIB)</th><th>Negara</th><th>Alamat</th>'), 'Kolom riwayat tidak lengkap atau urutannya salah');
+check_ip_view(str_contains($html, '<td>Mobile</td>') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, '&lt;script&gt;device&lt;/script&gt;') && !str_contains($html, '<script>device</script>'), 'Perangkat dan negara harus di-escape');
+check_ip_view(str_contains($html, 'https://www.google.com/maps/search/?api=1&amp;query=-6.2000000%2C106.8000000') && str_contains($html, 'rel="noopener noreferrer"'), 'Tautan Maps untuk event berkoordinat tidak valid');
+check_ip_view(substr_count($html, 'Lihat di Google Maps ↗') === 1 && str_contains($html, '<td>—</td>'), 'Koordinat tidak valid harus menghasilkan tanda —');
 check_ip_view(str_contains($html, 'Daftar tautan') && str_contains($html, 'Daftar IP') && str_contains($html, 'click_link='.$linkId) && str_contains($html, 'aria-current="step"'), 'Navigasi kembali harus ada');
+$selectedIp = ['ip' => '127.0.0.1', 'total' => 1, 'events' => [['created_at' => null, 'device' => null, 'latitude' => null, 'longitude' => null]]];
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
+check_ip_view(str_contains($html, 'Waktu tidak tersedia') && substr_count($html, '<td>—</td>') >= 3 && !str_contains($html, 'Lihat di Google Maps ↗'), 'Perangkat, negara dan lokasi yang tidak tersedia harus tampil sebagai tanda —');
 $selectedLink = $clicksByLink[hash('sha256', json_encode(['social_click', 'instagram', null]))]; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP untuk tautan ini'), 'Tampilan tautan kosong salah');
