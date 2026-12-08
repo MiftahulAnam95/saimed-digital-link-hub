@@ -140,11 +140,20 @@ async function main() {
     assert.equal(style(selector).backgroundColor, color, `${selector} harus memakai warna isi`);
     assert.equal(style(selector).color, 'rgb(255, 255, 255)');
   }
+  assert.equal(style('.link-row-actions').gap, '8px', 'Jarak tombol harus konsisten');
+  assert.equal(style('.button.edit-link-trigger').minHeight, '36px');
+  assert.equal(style('.button.edit-link-trigger').borderRadius, '13px');
+  assert.equal(style('.button.danger').minHeight, style('.button.edit-link-trigger').minHeight);
+  assert.equal(style('.button.danger').borderRadius, style('.button.edit-link-trigger').borderRadius);
+  assert.equal(style('.link-status.is-active').padding, '7px 11px');
+  assert.equal(appearance.window.document.querySelector('.link-status.is-active').tagName, 'SPAN', 'Status tetap informasi, bukan tombol yang menyesatkan');
   for (const selector of ['.link-status.is-active', '.link-status.is-inactive']) {
     assert.equal(style(selector).minHeight, style('.button.edit-link-trigger').minHeight, 'Tinggi status harus selaras dengan tombol Edit');
     assert.equal(style(selector).borderRadius, style('.button.edit-link-trigger').borderRadius, 'Sudut status harus selaras dengan tombol Edit');
     assert.equal(style(selector).whiteSpace, 'nowrap', 'Status tidak boleh terpotong ke beberapa baris');
   }
+  appearance.window.document.querySelector('.edit-link-trigger').hidden = true;
+  assert.equal(style('.edit-link-trigger').display, 'none', 'Tombol edit tetap tersembunyi sebelum JavaScript siap');
   appearance.window.close();
   console.log('Tes DataTables, dialog edit, dan SweetAlert2 berhasil.');
 }
