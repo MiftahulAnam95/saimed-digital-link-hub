@@ -103,10 +103,12 @@ ${read('public/assets/css/admin.css')}</style></head><body class="dashboard">`);
     const headers = instance.window.document.querySelectorAll('#ip-click-table thead th');
     const reference = instance.window.getComputedStyle(instance.window.document.querySelector('#activity-table thead th'));
     assert.equal(reference.backgroundColor, 'rgb(227, 241, 253)');
+    assert.equal(reference.fontSize, '12px');
     for (const header of headers) {
       const style = instance.window.getComputedStyle(header);
       assert.equal(style.backgroundColor, reference.backgroundColor, 'Latar header harus sama dengan log aktivitas');
       assert.equal(style.color, reference.color, 'Warna teks header harus sama dengan log aktivitas');
+      assert.equal(style.fontSize, reference.fontSize, 'Ukuran font header harus sama dengan log aktivitas');
     }
     instance.window.close();
   }
