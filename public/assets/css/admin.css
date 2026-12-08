@@ -690,3 +690,20 @@
 
 .dashboard table.activity-table colgroup col:nth-child(7), .dashboard table.activity-table > thead > tr > th:nth-child(7) { width: 18%; }
 .dashboard table.activity-table a.activity-map-link { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+
+/* Ringkasan klik per IP menggunakan gaya panel dan tabel aktivitas. */
+.dashboard .ip-click-panel .activity-heading { margin-bottom: 12px; }
+.dashboard .ip-click-note { margin: 0 0 16px; color: #748b98; font-size: 12px; line-height: 1.6; }
+.dashboard .ip-click-table-wrap { max-width: 100%; overflow-x: auto; }
+.dashboard .ip-click-table-wrap.is-enhanced { overflow: visible; }
+.dashboard .ip-click-table-wrap:focus-visible { outline: 2px solid #52b8a9; outline-offset: 2px; }
+.dashboard table.ip-click-table, .dashboard table.dataTable.ip-click-table { width: 100%; min-width: 520px; border-collapse: collapse !important; }
+.dashboard table.ip-click-table > thead > tr > th { padding: 15px 16px; background: #e3f1fd; color: #315369; font-size: 12px; text-align: left; }
+.dashboard table.ip-click-table > tbody > tr > td { padding: 15px 16px; border-bottom: 1px solid #e8eff3; color: #4f6b79; font-size: 12px; vertical-align: top; overflow-wrap: anywhere; }
+.dashboard table.ip-click-table > thead > tr > th:nth-child(1) { width: 35%; }
+.dashboard table.ip-click-table > thead > tr > th:nth-child(2) { width: 20%; }
+.dashboard .ip-click-details { list-style: none; padding: 10px 0 0; margin: 0; }
+.dashboard .ip-click-details li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.dashboard .ip-click-details strong { white-space: nowrap; }
+.dashboard table.ip-click-table summary { color: #147ac3; cursor: pointer; font-weight: 700; }
+.dashboard .ip-click-table-wrap + .ip-click-note { margin: 12px 0 0; }

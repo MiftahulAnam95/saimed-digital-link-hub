@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test:dashboard-links": "node tests/dashboard-links.js && node tests/dashboard-links-dom.js",
-    "test:dashboard-activity": "node tests/dashboard-activity-dom.js",
+    "test:dashboard-activity": "node tests/dashboard-activity-dom.js && node tests/ip-click-dom.js",
     "test:visitor-location": "node tests/visitor-location-dom.js"
   },
   "devDependencies": {

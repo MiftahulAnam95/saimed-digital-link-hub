@@ -56,6 +56,41 @@ function dashboard_event_label(array $event, string $fallback = ''): string
     return (string) ($event['target_label'] ?? $fallback);
 }
 
+/** Ringkas klik tautan dan media sosial dari seluruh event dalam periode yang dipilih. */
+function dashboard_clicks_by_ip(array $events): array
+{
+    $groups = [];
+    $missingIpClicks = 0;
+    foreach ($events as $event) {
+        $type = $event['event_type'] ?? '';
+        if (!in_array($type, ['link_click', 'social_click'], true) || !empty($event['is_demo'])) continue;
+        $ip = $event['ip_address'] ?? null;
+        if (!is_string($ip) || filter_var($ip, FILTER_VALIDATE_IP) === false || ($packed = inet_pton($ip)) === false) {
+            $missingIpClicks++;
+            continue;
+        }
+        $ipKey = bin2hex($packed);
+        if (!isset($groups[$ipKey])) $groups[$ipKey] = ['ip' => inet_ntop($packed), 'total' => 0, 'links' => []];
+        $groups[$ipKey]['total']++;
+        $key = (string) ($event['link_key'] ?? '');
+        $label = trim((string) ($event['target_label'] ?? ''));
+        // Pisahkan klik sosial dari tautan biasa meskipun kuncinya sama.
+        $linkKey = json_encode([$type, $key !== '' ? $key : null, $key === '' ? $label : null], JSON_INVALID_UTF8_SUBSTITUTE);
+        if (!isset($groups[$ipKey]['links'][$linkKey])) {
+            $groups[$ipKey]['links'][$linkKey] = ['label' => $label !== '' ? $label : ($key !== '' ? $key : 'Tautan tidak diketahui'), 'count' => 0];
+        }
+        $groups[$ipKey]['links'][$linkKey]['count']++;
+    }
+    foreach ($groups as &$group) {
+        $group['links'] = array_values($group['links']);
+        usort($group['links'], static fn(array $a, array $b): int => ($b['count'] <=> $a['count']) ?: strcmp($a['label'], $b['label']));
+    }
+    unset($group);
+    $groups = array_values($groups);
+    usort($groups, static fn(array $a, array $b): int => ($b['total'] <=> $a['total']) ?: strcmp($a['ip'], $b['ip']));
+    return ['groups' => $groups, 'missing_ip_clicks' => $missingIpClicks];
+}
+
 /** Lindungi nilai dari eksekusi formula saat CSV dibuka di spreadsheet. */
 function dashboard_csv_cell($value): string
 {

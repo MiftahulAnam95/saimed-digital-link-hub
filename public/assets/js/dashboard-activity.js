@@ -17,6 +17,32 @@
     },
   });
 
+  const ipTable = document.getElementById('ip-click-table');
+  if (ipTable) {
+    window.jQuery(ipTable).DataTable({
+      order: [], autoWidth: false, pageLength: 10, lengthMenu: [10, 25, 50], pagingType: 'simple_numbers',
+      search: { smart: false },
+      layout: { topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging' },
+      columnDefs: [{ targets: 2, orderable: false }],
+      language: {
+        search: 'Cari IP atau tautan _INPUT_', searchPlaceholder: 'Cari IP atau tautan...', lengthMenu: 'Tampilkan _MENU_ IP',
+        info: 'Menampilkan _START_–_END_ dari _TOTAL_ IP', infoEmpty: 'Tidak ada IP untuk ditampilkan',
+        infoFiltered: '(disaring dari _MAX_ IP)', zeroRecords: 'Tidak ada IP atau tautan yang cocok', emptyTable: 'Belum ada klik dengan IP',
+        paginate: { first: 'Pertama', last: 'Terakhir', next: 'Berikutnya', previous: 'Sebelumnya' },
+        aria: { orderable: 'Urutkan kolom ini', orderableReverse: 'Balik urutan kolom ini' },
+      },
+    });
+    const ipWrap = ipTable.closest('.ip-click-table-wrap');
+    const ipScroll = ipWrap?.querySelector('.dt-layout-table');
+    if (ipWrap && ipScroll) {
+      ipWrap.classList.add('is-enhanced');
+      ipWrap.removeAttribute('tabindex');
+      ipScroll.setAttribute('tabindex', '0');
+      ipScroll.setAttribute('role', 'region');
+      ipScroll.setAttribute('aria-label', 'Tabel klik tautan per IP');
+    }
+  }
+
   const empty = document.getElementById('activity-empty');
   if (empty) empty.hidden = true;
   const tableWrap = table.closest('.activity-table-wrap');
