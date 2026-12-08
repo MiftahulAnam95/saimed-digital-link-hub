@@ -104,13 +104,17 @@ async function main() {
   assert.equal(successAlert.text, 'Tersimpan');
   assert.equal(successNotice.hidden, true);
   success.window.close();
-  // Isi Urutan di tengah; judul dan tombol Aksi tetap rata kiri.
-  const alignment = new JSDOM('<style></style><div class="dashboard"><table class="dataTable links-table"><thead><tr><th><div class="dt-column-header">Nama</div></th><th>URL</th><th class="dt-type-numeric"><div class="dt-column-header">Urutan</div></th><th>Status</th><th>Unggulan</th><th><div class="dt-column-header">Aksi</div></th></tr></thead><tbody><tr><td>Nama</td><td>URL</td><td class="dt-type-numeric">1</td><td>Aktif</td><td>Tidak</td><td><div class="link-row-actions">Tombol</div></td></tr></tbody></table></div>');
+  // Header dan isi Urutan, Status, Unggulan di tengah; Aksi tetap rata kiri.
+  const alignment = new JSDOM('<style></style><div class="dashboard"><table class="dataTable links-table"><thead><tr><th><div class="dt-column-header">Nama</div></th><th>URL</th><th class="dt-type-numeric"><div class="dt-column-header">Urutan</div></th><th><div class="dt-column-header">Status</div></th><th><div class="dt-column-header">Unggulan</div></th><th><div class="dt-column-header">Aksi</div></th></tr></thead><tbody><tr><td>Nama</td><td>URL</td><td class="dt-type-numeric">1</td><td>Aktif</td><td>Tidak</td><td><div class="link-row-actions">Tombol</div></td></tr></tbody></table></div>');
   alignment.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/vendor/datatables/dataTables.dataTables.min.css', 'public/assets/css/admin.css'].map(read).join('\n');
   const headers = alignment.window.document.querySelectorAll('th');
   const computed = element => alignment.window.getComputedStyle(element);
-  assert.equal(computed(headers[2]).textAlign, 'left');
-  assert.equal(computed(headers[2].firstElementChild).flexDirection, 'row');
+  for (const index of [2, 3, 4]) {
+    assert.equal(computed(headers[index]).textAlign, 'center');
+    assert.equal(computed(headers[index].firstElementChild).justifyContent, 'center');
+    assert.equal(computed(headers[index].firstElementChild).flexDirection, 'row');
+    assert.equal(computed(alignment.window.document.querySelector(`td:nth-child(${index + 1})`)).textAlign, 'center');
+  }
   assert.equal(computed(headers[1]).width, '31%');
   assert.equal(computed(headers[5]).textAlign, 'left');
   assert.equal(computed(headers[5].firstElementChild).justifyContent, computed(headers[0].firstElementChild).justifyContent);
@@ -119,6 +123,14 @@ async function main() {
   assert.equal(computed(alignment.window.document.querySelector('td:nth-child(2)')).textAlign, 'left');
   assert.equal(computed(alignment.window.document.querySelector('td:last-child')).textAlign, 'left');
   assert.equal(computed(alignment.window.document.querySelector('.link-row-actions')).justifyContent, 'flex-start');
+  // Tabel dasar tetap rata tengah tanpa DataTables dan tanpa wrapper header.
+  const plain = new JSDOM('<style></style><div class="dashboard"><table class="links-table"><thead><tr><th>Nama</th><th>URL</th><th>Urutan</th><th>Status</th><th>Unggulan</th><th>Aksi</th></tr></thead><tbody><tr><td>Nama</td><td>URL</td><td>1</td><td>Aktif</td><td>Ya</td><td>Aksi</td></tr></tbody></table></div>');
+  plain.window.document.querySelector('style').textContent = ['public/assets/css/style.css', 'public/assets/css/admin.css'].map(read).join('\n');
+  for (const column of [3, 4, 5]) {
+    for (const cell of ['th', 'td']) assert.equal(plain.window.getComputedStyle(plain.window.document.querySelector(`${cell}:nth-child(${column})`)).textAlign, 'center');
+  }
+  assert.equal(plain.window.getComputedStyle(plain.window.document.querySelector('td:nth-child(6)')).textAlign, 'left');
+  plain.window.close();
   alignment.window.close();
   // Jarak hanya pada petunjuk urutan di luar form, bukan petunjuk di dialog.
   const hints = new JSDOM('<style></style><div class="dashboard"><section class="panel links-panel"><p class="add-link-hint">Urutan</p><p class="links-scroll-hint">Geser</p><div class="links-table-wrap"></div><form class="add-link-form"><p class="add-link-hint">Logo</p></form></section></div>');
