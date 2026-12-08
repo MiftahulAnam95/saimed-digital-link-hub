@@ -450,7 +450,6 @@ $metricIcons = [
             <section class="panel activity-panel ip-click-panel" aria-labelledby="ip-click-title">
                 <div class="ip-click-heading">
                     <div class="ip-heading-main">
-                        <span class="ip-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19"/></svg></span>
                         <div><p class="ip-eyebrow">ANALISIS TAUTAN</p><h2 id="ip-click-title">Klik Tautan per IP</h2><p class="ip-heading-description">Lihat performa tautan dan rincian aktivitas pengunjung.</p></div>
                     </div>
                     <span class="ip-period-badge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> <?= h($periodLabel) ?></span>
