@@ -45,4 +45,15 @@ check_xlsx([
     ['event_type' => 'view', 'target_label' => null],
     ['event_type' => 'view', 'target_label' => 'Label lama'],
 ]);
+$path = tempnam(sys_get_temp_dir(), 'test-table-xlsx-');
+try {
+    dashboard_write_table_xlsx(['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['a', 'b', '=1+1', 'd', 'e', 'f', 'g']], $path);
+    $zip = new ZipArchive(); expect_xlsx($zip->open($path) === true, 'File tabel tidak valid');
+    $sheet = new DOMDocument(); $sheet->loadXML($zip->getFromName('xl/worksheets/sheet1.xml'));
+    $xpath = new DOMXPath($sheet); $xpath->registerNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+    expect_xlsx($xpath->evaluate('string(//x:autoFilter/@ref)') === 'A1:G2', 'Filter tabel harus mencakup seluruh kolom');
+    expect_xlsx($xpath->evaluate('string(//x:c[@r="G2"]/x:is/x:t)') === 'g', 'Kolom terakhir harus ada');
+    expect_xlsx($xpath->evaluate('string(//x:c[@r="C2"]/@t)') === 'inlineStr' && $xpath->evaluate('count(//x:f)') === 0.0, 'Teks tidak boleh menjadi formula');
+    $zip->close();
+} finally { @unlink($path); }
 echo "Tes Excel dashboard berhasil.\n";

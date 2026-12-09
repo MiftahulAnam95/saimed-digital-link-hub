@@ -291,6 +291,7 @@
 .dashboard .dash-actions .logout-button { padding: 9px 12px; border-radius: 8px; color: #607c8b; font-size: 12px; }
 .dashboard .dash-main { width: 100%; max-width: none; min-width: 0; margin: 0; padding: 34px clamp(24px, 3vw, 44px) 32px; }
 .dashboard .dash-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; }
+.dashboard .export-scope-note { margin: -12px 0 22px; color: #607987; font-size: 12px; line-height: 1.5; }
 .dashboard .dash-title .dash-eyebrow { margin: 0; color: #8ca3b0; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
 .dashboard .dash-eyebrow span { color: #c3d2d9; padding: 0 4px; }
 .dashboard .dash-title h1 { margin: 9px 0 6px; color: #1b3949; font-size: clamp(24px, 2vw, 30px); line-height: 1.2; letter-spacing: -.03em; }

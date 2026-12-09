@@ -9,31 +9,23 @@ use Throwable;
 
 final class AnalyticsExport
 {
-    public function export(Request $request): Response
+    public function export(Request $request, string $tab, array $data): Response
     {
-        $period = dashboard_period($request->query('days', '7'));
-        try {
-            $sql = 'SELECT created_at, event_type, target_label, device FROM analytics_events WHERE is_demo = 0 AND created_at < ?';
-            $params = [$period['end']];
-            if ($period['start'] !== null) { $sql .= ' AND created_at >= ?'; $params[] = $period['start']; }
-            $stmt = db()->prepare($sql.' ORDER BY created_at ASC, id ASC');
-            $stmt->execute($params); $result = $stmt->get_result();
-        } catch (Throwable) {
-            return response('Ekspor tidak tersedia. Periksa koneksi database.', 503);
-        }
-        $name = 'saimed-analytics-'.($period['days'] === 'all' ? 'semua' : $period['days'].'-hari');
+        $country = app(VisitorCountry::class);
+        $report = dashboard_export_report($tab, $data, static fn ($ip) => $country->forIp($ip));
+        $name = 'saimed-'.$report['name'].'-'.($data['days'] === 'all' ? 'semua' : $data['days'].'-hari');
         $headers = ['Cache-Control'=>'no-store, private', 'X-Content-Type-Options'=>'nosniff'];
         if ($request->query('export') === 'xlsx') {
             $path = tempnam(sys_get_temp_dir(), 'saimed-xlsx-');
             if ($path === false) return response('Ekspor Excel tidak tersedia.', 503);
-            try { dashboard_write_xlsx($result, $path); }
+            try { dashboard_write_table_xlsx($report['headers'], $report['rows'], $path); }
             catch (Throwable $e) { @unlink($path); error_log('SAIMED Excel: '.$e->getMessage()); return response('Ekspor Excel tidak tersedia. Periksa ekstensi ZIP dan penyimpanan.', 503); }
             return response()->download($path, $name.'.xlsx', $headers + ['Content-Type'=>'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
         }
-        return response()->streamDownload(static function () use ($result) {
+        return response()->streamDownload(static function () use ($report) {
             $out = fopen('php://output', 'wb'); fwrite($out, "\xEF\xBB\xBFsep=;\r\n");
-            fputcsv($out, ['Waktu (WIB)', 'Aktivitas', 'Nama tautan', 'Perangkat'], ';', '"', '');
-            while ($event = $result->fetch_assoc()) fputcsv($out, dashboard_csv_row($event), ';', '"', '');
+            fputcsv($out, array_map('dashboard_csv_cell', $report['headers']), ';', '"', '');
+            foreach ($report['rows'] as $row) fputcsv($out, array_map('dashboard_csv_cell', $row), ';', '"', '');
             fclose($out);
         }, $name.'.csv', $headers + ['Content-Type'=>'text/csv; charset=UTF-8']);
     }

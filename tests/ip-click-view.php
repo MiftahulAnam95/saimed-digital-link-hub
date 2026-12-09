@@ -16,6 +16,7 @@ foreach (['7', '30', 'all'] as $overviewDays) {
     $tab = 'overview'; $days = $overviewDays; $periodLabel = $days === 'all' ? 'Semua waktu' : $days.' hari terakhir';
     ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $overviewHtml = ob_get_clean();
     check_ip_view(str_contains($overviewHtml, '<h2>Aktivitas Terbaru</h2></div><a class="panel-link" href="?page=admin&amp;tab=activity-log&amp;days='.$overviewDays.'">Lihat semua'), 'Lihat semua harus membuka Log Aktivitas dan mempertahankan periode');
+    check_ip_view(str_contains($overviewHtml, 'tab=overview&amp;days='.$overviewDays.'&amp;export=csv'), 'Ekspor ringkasan harus mempertahankan tab dan periode');
 }
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir';
 $clicksByLink = dashboard_clicks_by_link([
@@ -43,8 +44,10 @@ ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = o
 check_ip_view(str_contains($html, '192.0.2.1') && str_contains($html, 'Detail IP') && str_contains($html, '1 klik tanpa IP valid'), 'Daftar IP atau peringatan tidak tampil');
 check_ip_view(str_contains($html, 'ip-context-card') && str_contains($html, 'aria-label="Detail IP 192.0.2.1"') && str_contains($html, 'data-order="2"'), 'Konteks IP atau aksesibilitas salah');
 check_ip_view(str_contains($html, 'click_ip='.$ipId) && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7#ip-click-title"'), 'Navigasi detail IP atau kembali ke tautan tidak tampil');
+check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;export=csv'), 'Ekspor daftar IP harus mempertahankan tautan yang dipilih');
 $selectedIp = $selectedLink['ips'][$ipId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
+check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'&amp;export=xlsx'), 'Ekspor riwayat harus mempertahankan tautan dan IP');
 check_ip_view(str_contains($html, 'Total klik IP') && str_contains($html, '<strong>2</strong>') && str_contains($html, '01 Jan 2026 07:00:00') && str_contains($html, '01 Jan 2026 07:01:00'), 'Riwayat klik IP tidak lengkap');
 check_ip_view(str_contains($html, '<th>Jenis Perangkat</th><th>Waktu klik (WIB)</th><th>Negara</th><th>Alamat</th>'), 'Kolom riwayat tidak lengkap atau urutannya salah');
 check_ip_view(str_contains($html, '<td>Mobile</td>') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, '&lt;script&gt;device&lt;/script&gt;') && !str_contains($html, '<script>device</script>'), 'Perangkat dan negara harus di-escape');
@@ -67,5 +70,6 @@ ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = o
 check_ip_view(str_contains($html, '<h2>Log Aktivitas Pengunjung</h2>') && str_contains($html, 'id="activity-table"') && !str_contains($html, 'id="ip-click-table"'), 'Tab log harus terpisah dari analisis klik');
 check_ip_view(str_contains($html, 'Aktivitas 50') && !str_contains($html, 'Aktivitas 51') && str_contains($html, 'Negara &amp; Uji'), 'Log tetap menampilkan 50 event dan negara');
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30') && str_contains($html, 'name="tab" value="activity-log"') && str_contains($html, '30 hari terakhir'), 'Pilihan periode dan tab log harus tetap');
+check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30&amp;export=csv') && str_contains($html, 'maksimal 50 aktivitas terbaru'), 'Ekspor log harus mempertahankan tab, periode dan batas data');
 check_ip_view(str_contains($html, 'dataTables.dataTables.min.css') && str_contains($html, 'assets/js/dashboard-activity.js') && str_contains($html, 'dataTables.min.js'), 'Aset DataTables tab log tidak lengkap');
 echo "Tes tampilan bertingkat klik tautan dan IP berhasil.\n";

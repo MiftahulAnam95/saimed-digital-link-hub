@@ -141,6 +141,14 @@ $metricIcons = [
                     <h1><?= $tab === 'overview' ? 'Selamat datang kembali' : h($tabs[$tab]) ?></h1>
                     <p><?= h($tabDescriptions[$tab]) ?></p>
                 </div>
+                <?php
+                $exportParams = ['page' => 'admin', 'tab' => $tab, 'days' => $days];
+                if ($tab === 'activity' && !empty($selectedLink)) {
+                    $exportParams['click_link'] = $selectedLink['id'];
+                    if (!empty($selectedIp['id'])) $exportParams['click_ip'] = $selectedIp['id'];
+                }
+                $exportUrl = static fn(string $format): string => '?' . http_build_query(array_merge($exportParams, ['export' => $format]), '', '&', PHP_QUERY_RFC3986);
+                ?>
                 <div class="dash-controls">
                     <form method="get" class="period-form">
                         <input type="hidden" name="page" value="admin">
@@ -157,11 +165,12 @@ $metricIcons = [
                     </form>
                     <div class="report-actions">
                         <a class="button" href="?page=admin&amp;tab=<?= h($tab) ?>&amp;days=<?= h($days) ?>">Perbarui</a>
-                        <a class="button" href="?page=admin&amp;export=csv&amp;days=<?= h($days) ?>">Ekspor CSV</a>
-                        <a class="button primary" href="?page=admin&amp;export=xlsx&amp;days=<?= h($days) ?>" title="Lebar kolom sudah diatur untuk Excel">Ekspor Excel</a>
+                        <a class="button" href="<?= h($exportUrl('csv')) ?>">Ekspor CSV</a>
+                        <a class="button primary" href="<?= h($exportUrl('xlsx')) ?>" title="Lebar kolom sudah diatur untuk Excel">Ekspor Excel</a>
                     </div>
                 </div>
             </div>
+            <p class="export-scope-note">Ekspor mengikuti tab dan detail yang dibuka<?= $tab === 'activity-log' ? ' (maksimal 50 aktivitas terbaru)' : '' ?>. Pencarian dan halaman tabel tidak memengaruhi hasil ekspor.<?= in_array($tab, ['activity', 'activity-log'], true) ? ' File dapat berisi IP dan tautan lokasi; simpan dengan hati-hati.' : '' ?></p>
 
         <?php if ($notice): ?>
             <p class="notice" role="status" id="dashboard-notice" data-notice-type="<?= h(in_array($noticeType ?? '', ['success', 'error'], true) ? $noticeType : '') ?>"><?= h($notice) ?></p>
