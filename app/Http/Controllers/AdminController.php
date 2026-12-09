@@ -68,9 +68,7 @@ final class AdminController extends Controller
             app(LinkActions::class)->run($request, $action);
             return redirect('?page=admin&tab=links', 303);
         }
-        if (in_array($request->query('export'), ['csv', 'xlsx'], true)) return app(AnalyticsExport::class)->export($request);
         $identity = ['name'=>$result['name']];
-        $profilePhotoUrl = app(ProfilePhoto::class)->forUser($result['user_id']);
         $sessionRemaining = self::TIMEOUT;
         $notice = $request->session()->get('notice', '');
         $noticeType = $request->session()->get('notice_type', '');
@@ -83,6 +81,11 @@ final class AdminController extends Controller
             $selectedLink = is_string($linkParam) && preg_match('/^[a-f0-9]{64}$/D', $linkParam) ? ($clicksByLink[$linkParam] ?? null) : null;
             $selectedIp = $selectedLink && is_string($ipParam) && preg_match('/^[a-f0-9]{64}$/D', $ipParam) ? ($selectedLink['ips'][$ipParam] ?? null) : null;
         }
+        if (in_array($request->query('export'), ['csv', 'xlsx'], true)) {
+            if ($dbError && $tab !== 'links') return response('Ekspor tidak tersedia. Periksa koneksi database.', 503);
+            return app(AnalyticsExport::class)->export($request, $tab, get_defined_vars());
+        }
+        $profilePhotoUrl = app(ProfilePhoto::class)->forUser($result['user_id']);
         return response()->view('admin-dashboard', get_defined_vars())->header('Cache-Control', 'no-store, private');
     }
 

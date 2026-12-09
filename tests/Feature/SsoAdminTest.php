@@ -64,6 +64,14 @@ final class SsoAdminTest extends TestCase
             ->get('/?page=admin&tab=activity-log')->assertForbidden();
     }
 
+    public function test_export_requires_super_admin(): void
+    {
+        $this->get('/?page=admin&tab=activity-log&export=csv')->assertRedirect(route('sso.bridge'));
+        $this->grant('Admin');
+        $this->withSession(['sso_token' => 'example.jwt.token', 'sso_last' => time()])
+            ->get('/?page=admin&tab=activity-log&export=xlsx')->assertForbidden();
+    }
+
     public function test_profile_photo_uses_validated_sso_user_only(): void
     {
         $this->grant();
