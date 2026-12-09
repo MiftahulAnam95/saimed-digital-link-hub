@@ -68,8 +68,8 @@ for ($i = 1; $i <= 51; $i++) {
 }
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, '<h2>Log Aktivitas Pengunjung</h2>') && str_contains($html, 'id="activity-table"') && !str_contains($html, 'id="ip-click-table"'), 'Tab log harus terpisah dari analisis klik');
-check_ip_view(str_contains($html, 'Aktivitas 50') && !str_contains($html, 'Aktivitas 51') && str_contains($html, 'Negara &amp; Uji'), 'Log tetap menampilkan 50 event dan negara');
+check_ip_view(str_contains($html, 'Aktivitas 50') && str_contains($html, 'Aktivitas 51') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, 'Seluruh aktivitas'), 'Log harus menampilkan seluruh event dan negara');
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30') && str_contains($html, 'name="tab" value="activity-log"') && str_contains($html, '30 hari terakhir'), 'Pilihan periode dan tab log harus tetap');
-check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30&amp;export=csv') && str_contains($html, 'maksimal 50 aktivitas terbaru'), 'Ekspor log harus mempertahankan tab, periode dan batas data');
+check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30&amp;export=csv') && !str_contains($html, 'maksimal 50 aktivitas terbaru'), 'Ekspor log harus mempertahankan tab dan periode tanpa batas 50 event');
 check_ip_view(str_contains($html, 'dataTables.dataTables.min.css') && str_contains($html, 'assets/js/dashboard-activity.js') && str_contains($html, 'dataTables.min.js'), 'Aset DataTables tab log tidak lengkap');
 echo "Tes tampilan bertingkat klik tautan dan IP berhasil.\n";

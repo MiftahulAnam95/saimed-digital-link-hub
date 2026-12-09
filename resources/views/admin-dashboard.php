@@ -170,7 +170,7 @@ $metricIcons = [
                     </div>
                 </div>
             </div>
-            <p class="export-scope-note">Ekspor mengikuti tab dan detail yang dibuka<?= $tab === 'activity-log' ? ' (maksimal 50 aktivitas terbaru)' : '' ?>. Pencarian dan halaman tabel tidak memengaruhi hasil ekspor.<?= in_array($tab, ['activity', 'activity-log'], true) ? ' File dapat berisi IP dan tautan lokasi; simpan dengan hati-hati.' : '' ?></p>
+            <p class="export-scope-note">Ekspor mengikuti tab dan detail yang dibuka. Pencarian dan halaman tabel tidak memengaruhi hasil ekspor.<?= in_array($tab, ['activity', 'activity-log'], true) ? ' File dapat berisi IP dan tautan lokasi; simpan dengan hati-hati.' : '' ?></p>
 
         <?php if ($notice): ?>
             <p class="notice" role="status" id="dashboard-notice" data-notice-type="<?= h(in_array($noticeType ?? '', ['success', 'error'], true) ? $noticeType : '') ?>"><?= h($notice) ?></p>
@@ -539,7 +539,7 @@ $metricIcons = [
                 <div class="activity-heading">
                     <p class="activity-eyebrow">AKTIVITAS PENGUNJUNG</p>
                     <h2>Log Aktivitas Pengunjung</h2>
-                    <p>50 event terbaru · <?= h($periodLabel) ?></p>
+                    <p>Seluruh aktivitas · <?= h($periodLabel) ?></p>
                 </div>
                 <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti data tidak tersedia. Negara berdasarkan IP; lokasi berasal dari persetujuan pengunjung dan bersifat perkiraan. Membuka peta mengirim koordinat ke Google.</p>
                 <div class="activity-table-wrap" tabindex="0" role="region" aria-label="Tabel log aktivitas pengunjung; geser ke samping untuk melihat seluruh kolom">
@@ -549,7 +549,7 @@ $metricIcons = [
                         </thead>
                         <tbody>
                             <?php $visitorCountry = app(\App\Services\VisitorCountry::class); ?>
-                            <?php foreach (array_slice($events, 0, 50) as $event): ?>
+                            <?php foreach ($events as $event): ?>
                                 <tr>
                                     <td data-order="<?= h($event['created_at'] ?? '') ?>"><?= h(dashboard_wib($event['created_at'] ?? null, 'd M Y H:i')) ?></td>
                                     <td><?= h($event['event_type']) ?></td>

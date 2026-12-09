@@ -57,6 +57,23 @@ dt.search('').draw();dt.page(1).draw('page');
 assert.equal(document.querySelectorAll('#activity-table tbody tr').length, 5);
 dom.window.close();
 
+// Pencarian dan pagination mencakup event di luar 50 baris terbaru.
+const manyRows = Array.from({ length: 75 }, (_, i) => `<tr><td data-order="${String(75 - i).padStart(3, '0')}">${75 - i}</td><td>view</td><td>${i === 74 ? 'Aktivitas Paling Lama' : `Aktivitas ${75 - i}`}</td><td>Mobile</td><td>192.0.2.1</td><td>Indonesia</td><td>—</td></tr>`).join('');
+const many = windowFor(html(manyRows));
+const manyTable = many.window.jQuery('#activity-table').DataTable();
+assert.equal(manyTable.rows().count(), 75);
+manyTable.search('Aktivitas Paling Lama').draw();
+assert.equal(manyTable.rows({ search: 'applied' }).count(), 1);
+assert.match(many.window.document.querySelector('#activity-table tbody').textContent, /Aktivitas Paling Lama/);
+manyTable.search('').draw();
+manyTable.page(7).draw('page');
+assert.equal(many.window.document.querySelectorAll('#activity-table tbody tr').length, 5);
+assert.match(many.window.document.querySelector('#activity-table tbody').textContent, /Aktivitas Paling Lama/);
+many.window.close();
+const manyFallback = windowFor(html(manyRows), false);
+assert.equal(manyFallback.window.document.querySelectorAll('#activity-table tbody tr').length, 75);
+manyFallback.window.close();
+
 // Tanggal yang melintasi tahun harus diurutkan menurut UTC, bukan label WIB.
 const boundary = windowFor(html('<tr><td data-order="2025-12-31 16:59:59">31 Dec 2025 23:59</td><td>view</td><td>A</td><td>Mobile</td><td>v1</td><td>—</td><td>—</td></tr><tr><td data-order="2025-12-31 17:00:00">01 Jan 2026 00:00</td><td>view</td><td>B</td><td>Mobile</td><td>v2</td><td>Japan</td><td>—</td></tr>'));
 const boundaryTable = boundary.window.jQuery('#activity-table').DataTable();

@@ -13,7 +13,7 @@ function dashboard_export_report(string $tab, array $data, callable $country): a
         return ['name' => 'tautan', 'headers' => ['Nama Tautan', 'URL Tujuan', 'Urutan', 'Status', 'Unggulan'], 'rows' => $rows];
     }
     if ($tab === 'activity-log') {
-        foreach (array_slice($data['events'], 0, 50) as $event) {
+        foreach ($data['events'] as $event) {
             $rows[] = [dashboard_wib($event['created_at'] ?? null, 'd M Y H:i'), $event['event_type'] ?? '', dashboard_event_label($event, 'Halaman publik'), ($event['device'] ?? '') ?: '—', ($event['ip_address'] ?? '') ?: '—', $country($event['ip_address'] ?? null) ?? '—', dashboard_location_maps_url($event['latitude'] ?? null, $event['longitude'] ?? null) ?? '—'];
         }
         return ['name' => 'log-aktivitas', 'headers' => ['Waktu (WIB)', 'Aktivitas', 'Label', 'Perangkat', 'Alamat IP', 'Negara', 'Alamat (Google Maps)'], 'rows' => $rows];
