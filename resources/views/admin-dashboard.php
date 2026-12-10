@@ -508,7 +508,10 @@ $metricIcons = [
                     </div>
                 <?php elseif ($selectedLink): ?>
                     <div class="ip-context-card">
-                        <div class="ip-context-copy"><span class="ip-context-label">TAUTAN DIPILIH</span><strong class="ip-context-name"><?= h($selectedLink['label']) ?></strong><span class="ip-context-subtitle">Pilih IP untuk melihat riwayat klik.</span></div>
+                        <div class="ip-context-identity">
+                            <span class="ip-context-icon" aria-hidden="true"><?= icon((string) ($selectedLink['icon'] ?? 'link')) ?></span>
+                            <div class="ip-context-copy"><span class="ip-context-label">TAUTAN DIPILIH</span><strong class="ip-context-name"><?= h($selectedLink['label']) ?></strong><span class="ip-context-subtitle">Pilih IP untuk melihat riwayat klik.</span></div>
+                        </div>
                         <div class="ip-context-total"><span>Total klik tautan</span><strong><?= (int) $selectedLink['total'] ?></strong><span>termasuk tanpa IP</span></div>
                     </div>
                     <h3 class="ip-table-title">Daftar alamat IP <span>Pilih IP untuk melihat detail</span></h3>
