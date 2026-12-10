@@ -278,7 +278,7 @@ $metricIcons = [
                     <section class="panel recent-panel">
                         <div class="panel-heading"><div><p class="panel-eyebrow">AKTIVITAS</p><h2>Aktivitas Terbaru</h2></div><a class="panel-link" href="?page=admin&amp;tab=activity-log&amp;days=<?= $days ?>">Lihat semua <span aria-hidden="true">→</span></a></div>
                         <?php foreach (array_slice($events, 0, 4) as $event): ?>
-                            <div class="stat-row"><span><?= h(dashboard_event_label($event, 'Halaman publik')) ?><small><?= h($event['device']) ?> · <?= h($event['event_type']) ?></small></span><small><?= h(dashboard_wib($event['created_at'], 'd M H:i')) ?> WIB</small></div>
+                            <div class="stat-row"><span><?= h(dashboard_event_label($event, 'Halaman publik')) ?><small><?= h($event['device']) ?> · <?= h(dashboard_event_type_label($event['event_type'] ?? null)) ?></small></span><small><?= h(dashboard_wib($event['created_at'], 'd M H:i')) ?> WIB</small></div>
                         <?php endforeach; ?>
                         <?php if (!$events): ?><p class="empty-message">Belum ada aktivitas.</p><?php endif; ?>
                     </section>
@@ -561,7 +561,7 @@ $metricIcons = [
                             <?php foreach ($events as $event): ?>
                                 <tr>
                                     <td data-order="<?= h($event['created_at'] ?? '') ?>"><?= h(dashboard_wib($event['created_at'] ?? null, 'd M Y H:i')) ?></td>
-                                    <td><?= h($event['event_type']) ?></td>
+                                    <td><?= h(dashboard_event_type_label($event['event_type'] ?? null)) ?></td>
                                     <td><?= h(dashboard_event_label($event, 'Halaman publik')) ?></td>
                                     <td><?= h($event['device']) ?></td>
                                     <td><?= h(($event['ip_address'] ?? '') ?: '—') ?></td>

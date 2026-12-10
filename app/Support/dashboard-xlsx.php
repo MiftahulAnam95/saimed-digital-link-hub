@@ -15,7 +15,7 @@ function dashboard_write_xlsx($result, string $destination): void
 {
     $rows = (static function () use ($result): Generator {
         while ($event = $result->fetch_assoc()) {
-            yield [dashboard_wib($event['created_at'] ?? null, 'Y-m-d H:i:s'), $event['event_type'] ?? '', dashboard_event_label($event), $event['device'] ?? ''];
+            yield [dashboard_wib($event['created_at'] ?? null, 'Y-m-d H:i:s'), dashboard_event_type_label($event['event_type'] ?? null), dashboard_event_label($event), $event['device'] ?? ''];
         }
     })();
     dashboard_write_table_xlsx(['Waktu (WIB)', 'Aktivitas', 'Nama tautan', 'Perangkat'], $rows, $destination);

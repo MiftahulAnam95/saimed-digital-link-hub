@@ -33,8 +33,13 @@ foreach ([null, '', 'Label lama'] as $label) {
 }
 expect_data(dashboard_event_label(['event_type' => 'social_click', 'target_label' => 'Instagram']) === 'Instagram', 'Label klik harus tetap');
 expect_data(dashboard_event_label(['event_type' => 'link_click']) === '' && dashboard_event_label(['event_type' => 'link_click'], 'Halaman publik') === 'Halaman publik', 'Fallback non-view harus tetap');
+foreach (['view' => 'Kunjungan halaman', 'link_click' => 'Klik tautan', 'social_click' => 'Klik media sosial', 'link_action' => 'Tindakan tautan', 'location_shared' => 'Berbagi lokasi'] as $type => $label) {
+    expect_data(dashboard_event_type_label($type) === $label, 'Jenis aktivitas harus diterjemahkan');
+}
+expect_data(dashboard_event_type_label('kode_lama') === 'kode_lama' && dashboard_event_type_label(null) === '—', 'Jenis tidak dikenal atau kosong tidak boleh hilang');
+expect_data(dashboard_csv_row(['event_type' => '=cmd'])[1] === "'=cmd", 'Jenis event tidak dikenal harus aman pada CSV');
 $row = dashboard_csv_row(['created_at' => '2026-01-01 00:00:00', 'event_type' => 'link_click', 'target_label' => '=cmd', 'device' => 'Mobile', 'visitor_id' => 'secret']);
-expect_data($row === ['2026-01-01 07:00:00', 'link_click', "'=cmd", 'Mobile'], 'Kolom ekspor salah atau membocorkan ID');
+expect_data($row === ['2026-01-01 07:00:00', 'Klik tautan', "'=cmd", 'Mobile'], 'Kolom ekspor salah atau membocorkan ID');
 $events = [
     ['id' => 123, 'event_type' => 'link_click', 'ip_address' => '2001:db8::1', 'link_key' => 'shop', 'target_label' => 'Toko lama', 'created_at' => '2026-01-02 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2000000', 'longitude' => '106.8000000'],
     ['event_type' => 'link_click', 'ip_address' => '2001:0db8:0:0:0:0:0:1', 'link_key' => 'shop', 'target_label' => 'Toko lebih lama', 'created_at' => '2026-01-01 00:00:00'],

@@ -14,7 +14,7 @@ function dashboard_export_report(string $tab, array $data, callable $country): a
     }
     if ($tab === 'activity-log') {
         foreach ($data['events'] as $event) {
-            $rows[] = [dashboard_wib($event['created_at'] ?? null, 'd M Y H:i'), $event['event_type'] ?? '', dashboard_event_label($event, 'Halaman publik'), ($event['device'] ?? '') ?: '—', ($event['ip_address'] ?? '') ?: '—', $country($event['ip_address'] ?? null) ?? '—', dashboard_location_maps_url($event['latitude'] ?? null, $event['longitude'] ?? null) ?? '—'];
+            $rows[] = [dashboard_wib($event['created_at'] ?? null, 'd M Y H:i'), dashboard_event_type_label($event['event_type'] ?? null), dashboard_event_label($event, 'Halaman publik'), ($event['device'] ?? '') ?: '—', ($event['ip_address'] ?? '') ?: '—', $country($event['ip_address'] ?? null) ?? '—', dashboard_location_maps_url($event['latitude'] ?? null, $event['longitude'] ?? null) ?? '—'];
         }
         return ['name' => 'log-aktivitas', 'headers' => ['Waktu (WIB)', 'Aktivitas', 'Label', 'Perangkat', 'Alamat IP', 'Negara', 'Alamat (Google Maps)'], 'rows' => $rows];
     }
@@ -44,6 +44,6 @@ function dashboard_export_report(string $tab, array $data, callable $country): a
     foreach ($data['devices'] as $name => $count) $rows[] = ['Perangkat Pengunjung', $name, $count, ''];
     foreach ($data['performance'] as $item) $rows[] = ['Performa Tautan', $item['title'], $item['count'], $clicks > 0 ? round($item['count'] * 100 / $clicks, 1).'%' : '0%'];
     foreach (array_slice($data['browsers'], 0, 4, true) as $name => $count) $rows[] = ['Browser Teratas', $name, $count, ''];
-    foreach (array_slice($data['events'], 0, 4) as $event) $rows[] = ['Aktivitas Terbaru', dashboard_event_label($event, 'Halaman publik'), $event['event_type'] ?? '', dashboard_wib($event['created_at'] ?? null, 'd M H:i').' WIB'];
+    foreach (array_slice($data['events'], 0, 4) as $event) $rows[] = ['Aktivitas Terbaru', dashboard_event_label($event, 'Halaman publik'), dashboard_event_type_label($event['event_type'] ?? null), dashboard_wib($event['created_at'] ?? null, 'd M H:i').' WIB'];
     return ['name' => 'ringkasan', 'headers' => ['Bagian', 'Nama / Tanggal', 'Nilai / Kunjungan', 'Detail / Klik'], 'rows' => $rows];
 }

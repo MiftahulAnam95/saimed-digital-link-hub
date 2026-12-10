@@ -61,6 +61,8 @@ Opsional: foto memakai `photo_profile.nama_file` dari database pengguna SSO (ter
 
 ### Negara pengunjung (GeoIP lokal)
 
+Jenis aktivitas ditampilkan dan diekspor dalam bahasa Indonesia: `view` sebagai Kunjungan halaman, `link_click` sebagai Klik tautan, `social_click` sebagai Klik media sosial, `link_action` sebagai Tindakan tautan, dan data lama `location_shared` sebagai Berbagi lokasi. Kode yang tidak dikenal tetap ditampilkan apa adanya; data yang tersimpan tidak diubah.
+
 Pada tab Aktivitas, pilihan tautan dan IP tetap dipertahankan saat mengganti periode atau menekan Perbarui selama pilihan tersebut tersedia. Jika IP tidak memiliki klik pada periode baru, halaman kembali ke daftar IP; jika tautan tidak tersedia, halaman kembali ke daftar tautan dan menampilkan pemberitahuan.
 
 Ekspor CSV dan Excel mengikuti tab yang dibuka. Ringkasan berisi metrik dan data bagian ringkasan; Kelola Tautan berisi daftar tautan; Aktivitas mengikuti tingkat daftar tautan, daftar IP, atau riwayat IP yang dipilih; Log Aktivitas berisi seluruh event dalam periode yang dipilih. Pencarian dan halaman DataTables di browser tidak memengaruhi ekspor. File Log Aktivitas dan detail IP dapat berisi data pribadi (IP dan tautan Maps); simpan dan bagikan dengan hati-hati. URL tujuan adalah URL saat ini. Pada daftar IP, klik tanpa IP valid tidak termasuk baris daftar IP.
@@ -74,7 +76,7 @@ Pada tab **Log Aktivitas**, kolom Negara di Log Aktivitas Pengunjung dihitung sa
 
 ### Klik tautan per IP
 
-Pada tab Aktivitas, pilih tautan untuk melihat daftar IP yang mengkliknya, lalu pilih IP untuk melihat jumlah dan waktu kliknya. Ringkasan menghitung semua `link_click` dan `social_click` non-demo dalam periode yang dipilih, bukan hanya 50 baris log terbaru; klik salin/bagikan tidak dihitung. Klik tanpa IP valid tetap masuk total tautan, tetapi dilaporkan terpisah dan tidak masuk daftar IP. Data lama tanpa IP tidak dapat dikelompokkan. Satu IP dapat dipakai banyak pengunjung, berubah, atau merupakan alamat proxy, sehingga bukan identitas unik. Data berasal dari aktivitas yang sudah disimpan, bukan kunjungan yang gagal tercatat. Akses tetap khusus Super Admin; lindungi dan tinjau retensi data IP. Tidak diperlukan migrasi database baru.
+Pada tab Aktivitas, pilih tautan untuk melihat daftar IP yang mengkliknya, lalu pilih IP untuk melihat jumlah dan waktu kliknya. Ringkasan menghitung semua `link_click` dan `social_click` non-demo dalam periode yang dipilih; klik salin/bagikan tidak dihitung. Klik tanpa IP valid tetap masuk total tautan, tetapi dilaporkan terpisah dan tidak masuk daftar IP. Data lama tanpa IP tidak dapat dikelompokkan. Satu IP dapat dipakai banyak pengunjung, berubah, atau merupakan alamat proxy, sehingga bukan identitas unik. Data berasal dari aktivitas yang sudah disimpan, bukan kunjungan yang gagal tercatat. Akses tetap khusus Super Admin; lindungi dan tinjau retensi data IP. Tidak diperlukan migrasi database baru.
 
 ### Lokasi pengunjung pada log aktivitas
 

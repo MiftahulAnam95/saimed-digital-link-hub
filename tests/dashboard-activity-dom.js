@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const rows = Array.from({ length: 15 }, (_, i) => {
   const day = String(15 - i).padStart(2, '0');
-  return `<tr><td data-order="2026-01-${day} 00:00:00">${day} Jan 2026 07:00</td><td>view</td><td>Halaman ${15 - i}</td><td>Mobile</td><td>2001:db8::1</td><td>Indonesia</td><td>—</td></tr>`;
+  return `<tr><td data-order="2026-01-${day} 00:00:00">${day} Jan 2026 07:00</td><td>Kunjungan halaman</td><td>Halaman ${15 - i}</td><td>Mobile</td><td>2001:db8::1</td><td>Indonesia</td><td>—</td></tr>`;
 }).join('');
 function html(body, empty = '') {
   return `<!doctype html><html><head><style>${read('public/assets/css/admin.css')}</style></head><body><div class="dashboard"><div class="activity-table-wrap" tabindex="0"><table id="activity-table" class="activity-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Label</th><th>Perangkat</th><th>Alamat IP</th><th>Negara</th><th>Alamat</th></tr></thead><tbody>${body}</tbody></table>${empty}</div></div></body></html>`;
@@ -49,6 +49,8 @@ assert.equal(dt.rows({ search: 'applied' }).count(), 1);
 assert.match(document.querySelector('#activity-table tbody').textContent, /Halaman 15/);
 dt.search('2001:db8::1').draw();
 assert.equal(dt.rows({ search: 'applied' }).count(), 15, 'Alamat IP dapat dicari');
+dt.search('Kunjungan halaman').draw();
+assert.equal(dt.rows({ search: 'applied' }).count(), 15, 'Jenis aktivitas terjemahan dapat dicari');
 dt.search('Indonesia').draw();
 assert.equal(dt.rows({ search: 'applied' }).count(), 15, 'Negara dapat dicari');
 dt.search('tidak ada').draw();

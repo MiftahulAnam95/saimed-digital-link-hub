@@ -18,6 +18,10 @@ foreach (['7', '30', 'all'] as $overviewDays) {
     check_ip_view(str_contains($overviewHtml, '<h2>Aktivitas Terbaru</h2></div><a class="panel-link" href="?page=admin&amp;tab=activity-log&amp;days='.$overviewDays.'">Lihat semua'), 'Lihat semua harus membuka Log Aktivitas dan mempertahankan periode');
     check_ip_view(str_contains($overviewHtml, 'tab=overview&amp;days='.$overviewDays.'&amp;export=csv'), 'Ekspor ringkasan harus mempertahankan tab dan periode');
 }
+$tab = 'overview'; $events = [['event_type' => 'social_click', 'target_label' => 'Instagram', 'device' => 'Mobile', 'created_at' => '2026-01-01 00:00:00']];
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $overviewHtml = ob_get_clean();
+check_ip_view(str_contains($overviewHtml, 'Mobile · Klik media sosial') && !str_contains($overviewHtml, 'Mobile · social_click'), 'Aktivitas terbaru harus menampilkan jenis aktivitas bahasa Indonesia');
+$events = [];
 $tab = 'activity'; $days = '7'; $periodLabel = '7 hari terakhir';
 $clicksByLink = dashboard_clicks_by_link([
     ['event_type' => 'link_click', 'link_key' => 'shop', 'target_label' => '<script>alert(1)</script>', 'id' => 17, 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00', 'device' => 'Mobile', 'latitude' => '-6.2', 'longitude' => '106.8'],
@@ -99,8 +103,15 @@ for ($i = 1; $i <= 51; $i++) {
     $events[] = ['id' => $i, 'event_type' => 'link_click', 'target_label' => 'Aktivitas '.$i,
         'device' => 'Mobile', 'ip_address' => '192.0.2.1', 'latitude' => null, 'longitude' => null, 'created_at' => '2026-01-01 00:00:00'];
 }
+$events[0]['event_type'] = 'view';
+$events[1]['event_type'] = 'social_click';
+$events[2]['event_type'] = 'link_action';
+$events[3]['event_type'] = 'location_shared';
+$events[4]['event_type'] = '<script>unknown</script>';
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, '<h2>Log Aktivitas Pengunjung</h2>') && str_contains($html, 'id="activity-table"') && !str_contains($html, 'id="ip-click-table"'), 'Tab log harus terpisah dari analisis klik');
+foreach (['Kunjungan halaman', 'Klik tautan', 'Klik media sosial', 'Tindakan tautan', 'Berbagi lokasi'] as $label) check_ip_view(str_contains($html, '<td>'.$label.'</td>'), 'Jenis aktivitas log belum diterjemahkan');
+check_ip_view(str_contains($html, '<td>&lt;script&gt;unknown&lt;/script&gt;</td>') && !str_contains($html, '<td><script>unknown</script></td>'), 'Jenis tidak dikenal harus aman dan tidak hilang');
 check_ip_view(str_contains($html, 'Aktivitas 50') && str_contains($html, 'Aktivitas 51') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, 'Seluruh aktivitas'), 'Log harus menampilkan seluruh event dan negara');
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30') && str_contains($html, 'name="tab" value="activity-log"') && str_contains($html, '30 hari terakhir'), 'Pilihan periode dan tab log harus tetap');
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30&amp;export=csv') && !str_contains($html, 'maksimal 50 aktivitas terbaru'), 'Ekspor log harus mempertahankan tab dan periode tanpa batas 50 event');

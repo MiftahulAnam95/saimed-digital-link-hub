@@ -56,6 +56,20 @@ function dashboard_event_label(array $event, string $fallback = ''): string
     return (string) ($event['target_label'] ?? $fallback);
 }
 
+/** Terjemahkan jenis aktivitas untuk tampilan dan ekspor, tanpa mengubah data tersimpan. */
+function dashboard_event_type_label(mixed $type): string
+{
+    if (!is_string($type) || trim($type) === '') return '—';
+    return match ($type) {
+        'view' => 'Kunjungan halaman',
+        'link_click' => 'Klik tautan',
+        'social_click' => 'Klik media sosial',
+        'link_action' => 'Tindakan tautan',
+        'location_shared' => 'Berbagi lokasi',
+        default => $type,
+    };
+}
+
 /** Ringkas klik berdasarkan tautan, lalu IP; data sudah dibatasi periode oleh pemanggil. */
 function dashboard_clicks_by_link(array $events, array $links, array $socialUrls = []): array
 {
@@ -125,7 +139,7 @@ function dashboard_csv_cell($value): string
 function dashboard_csv_row(array $event): array
 {
     $row = [
-        dashboard_wib($event['created_at'] ?? null, 'Y-m-d H:i:s'), $event['event_type'] ?? '',
+        dashboard_wib($event['created_at'] ?? null, 'Y-m-d H:i:s'), dashboard_event_type_label($event['event_type'] ?? null),
         dashboard_event_label($event), $event['device'] ?? '',
     ];
     return array_map('dashboard_csv_cell', $row);
