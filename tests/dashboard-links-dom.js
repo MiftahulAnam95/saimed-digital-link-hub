@@ -159,7 +159,7 @@ async function main() {
     assert.equal(style('.links-table td')[property], style('.activity-table td')[property], `Baris harus sama: ${property}`);
   }
   const expected = {
-    '.link-status.is-active': 'rgb(16, 185, 129)',
+    '.link-status.is-active': 'rgb(4, 120, 87)',
     '.link-status.is-inactive': 'rgb(82, 101, 116)',
     '.button.edit-link-trigger': 'rgb(37, 99, 235)',
     '.button.danger': 'rgb(225, 29, 72)',
@@ -168,6 +168,20 @@ async function main() {
     assert.equal(style(selector).backgroundColor, color, `${selector} harus memakai warna isi`);
     assert.equal(style(selector).color, 'rgb(255, 255, 255)');
   }
+  // Kontras WCAG berdasarkan warna aktual badge dan teks.
+  const luminance = color => {
+    const rgb = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+    assert.ok(rgb, `Warna RGB tidak valid: ${color}`);
+    const linear = rgb.slice(1).map(value => {
+      const channel = Number(value) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const active = style('.link-status.is-active');
+  const light = luminance(active.color);
+  const background = luminance(active.backgroundColor);
+  assert.ok((Math.max(light, background) + 0.05) / (Math.min(light, background) + 0.05) >= 4.5, 'Kontras teks status Aktif harus minimal 4,5:1');
   assert.equal(style('.link-row-actions').gap, '8px', 'Jarak tombol harus konsisten');
   assert.equal(style('.button.edit-link-trigger').minHeight, '36px');
   assert.equal(style('.button.edit-link-trigger').borderRadius, '8px');
