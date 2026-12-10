@@ -62,4 +62,12 @@ expect_data($groups[$instagramId]['url'] === 'https://example.test/ig' && $group
 $emptyId = hash('sha256', json_encode(['link_click', 'empty', null]));
 expect_data($groups[$emptyId]['total'] === 0 && $groups[$emptyId]['ips'] === [], 'Tautan tanpa klik tetap tampil');
 expect_data(count(dashboard_clicks_by_link([], [])) === 2, 'Sosial bawaan harus tetap tampil');
+$selection = dashboard_click_selection($groups, $shopId, $ipId);
+expect_data($selection['link']['id'] === $shopId && $selection['ip']['id'] === $ipId && $selection['notice'] === null, 'Tautan dan IP tersedia harus tetap dipilih');
+$selection = dashboard_click_selection($groups, $emptyId, $ipId);
+expect_data($selection['link']['id'] === $emptyId && $selection['ip'] === null && str_contains($selection['notice'], 'IP yang dipilih'), 'IP tanpa klik harus kembali ke daftar IP dan diberi penjelasan');
+$selection = dashboard_click_selection($groups, str_repeat('f', 64), $ipId);
+expect_data($selection['link'] === null && $selection['ip'] === null && str_contains($selection['notice'], 'Tautan yang dipilih'), 'Tautan yang tidak tersedia harus kembali ke daftar tautan');
+$selection = dashboard_click_selection($groups, ['invalid'], '<script>');
+expect_data($selection['link'] === null && $selection['ip'] === null && $selection['notice'] === null, 'Parameter tidak valid harus diabaikan');
 echo "Tes data dashboard berhasil.\n";

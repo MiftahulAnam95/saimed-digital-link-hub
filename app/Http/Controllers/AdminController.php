@@ -78,8 +78,10 @@ final class AdminController extends Controller
             $clicksByLink = dashboard_clicks_by_link($events, $allLinks, ['instagram' => INSTAGRAM, 'whatsapp-social' => WHATSAPP]);
             $linkParam = $request->query('click_link');
             $ipParam = $request->query('click_ip');
-            $selectedLink = is_string($linkParam) && preg_match('/^[a-f0-9]{64}$/D', $linkParam) ? ($clicksByLink[$linkParam] ?? null) : null;
-            $selectedIp = $selectedLink && is_string($ipParam) && preg_match('/^[a-f0-9]{64}$/D', $ipParam) ? ($selectedLink['ips'][$ipParam] ?? null) : null;
+            $selection = dashboard_click_selection($clicksByLink, $linkParam, $ipParam);
+            $selectedLink = $selection['link'];
+            $selectedIp = $selection['ip'];
+            $selectionNotice = $dbError ? null : $selection['notice'];
         }
         if (in_array($request->query('export'), ['csv', 'xlsx'], true)) {
             if ($dbError && $tab !== 'links') return response('Ekspor tidak tersedia. Periksa koneksi database.', 503);
