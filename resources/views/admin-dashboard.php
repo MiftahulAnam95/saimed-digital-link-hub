@@ -178,10 +178,11 @@ $metricIcons = [
             <p class="notice" role="status" id="dashboard-notice" data-notice-type="<?= h(in_array($noticeType ?? '', ['success', 'error'], true) ? $noticeType : '') ?>"><?= h($notice) ?></p>
         <?php endif; ?>
         <?php if ($dbError): ?>
-            <p class="notice error">Data analytics tidak dapat dimuat. Periksa koneksi MySQL dan log server.</p>
+            <p class="notice error" role="alert">Data analytics tidak dapat dimuat. Periksa koneksi MySQL dan log server, lalu tekan Perbarui.</p>
         <?php endif; ?>
 
         <?php if ($tab === 'overview'): ?>
+            <?php if (!$dbError): ?>
             <div class="overview-top">
                 <div class="kpis" aria-label="Ringkasan statistik">
                     <?php foreach ($metrics as $metric): ?>
@@ -303,6 +304,7 @@ $metricIcons = [
                     </section>
                 </div>
             </div>
+            <?php endif; ?>
 
         <?php elseif ($tab === 'links'): ?>
             <section class="panel links-panel">
@@ -477,9 +479,8 @@ $metricIcons = [
                     </ol>
                 </nav>
                 <?php if (!$dbError && !empty($selectionNotice)): ?><p class="ip-click-note" role="status"><?= h($selectionNotice) ?></p><?php endif; ?>
-                <?php if ($dbError): ?>
-                    <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
-                <?php elseif ($selectedLink && $selectedIp): ?>
+                <?php if (!$dbError): ?>
+                <?php if ($selectedLink && $selectedIp): ?>
                     <div class="ip-context-card">
                         <div class="ip-context-identity">
                             <span class="ip-context-icon" aria-hidden="true"><?= icon((string) ($selectedLink['icon'] ?? 'link')) ?></span>
@@ -541,6 +542,7 @@ $metricIcons = [
                         </table>
                     </div>
                 <?php endif; ?>
+                <?php endif; ?>
                 <p class="ip-privacy-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>IP dapat digunakan bersama atau berubah. Jika memakai proxy, IP yang tercatat bisa berbeda dari IP asli.</span></p>
             </section>
         <?php elseif ($tab === 'activity-log'): ?>
@@ -550,6 +552,7 @@ $metricIcons = [
                     <h2>Log Aktivitas Pengunjung</h2>
                     <p>Seluruh aktivitas · <?= h($periodLabel) ?></p>
                 </div>
+                <?php if (!$dbError): ?>
                 <p class="activity-scroll-hint">Geser tabel ke samping untuk melihat semua kolom. Tanda — berarti data tidak tersedia. Negara berdasarkan IP; lokasi berasal dari persetujuan pengunjung dan bersifat perkiraan. Membuka peta mengirim koordinat ke Google.</p>
                 <div class="activity-table-wrap" tabindex="0" role="region" aria-label="Tabel log aktivitas pengunjung; geser ke samping untuk melihat seluruh kolom">
                     <table id="activity-table" class="display activity-table">
@@ -574,6 +577,7 @@ $metricIcons = [
                     </table>
                     <?php if (!$events): ?><p class="activity-empty" id="activity-empty">Belum ada aktivitas.</p><?php endif; ?>
                 </div>
+                <?php endif; ?>
             </section>
         <?php endif; ?>
 
