@@ -50,13 +50,24 @@ $selectedIp = $selectedLink['ips'][$ipId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'&amp;export=xlsx'), 'Ekspor riwayat harus mempertahankan tautan dan IP');
 check_ip_view(str_contains($html, 'name="click_link" value="'.$linkId.'"') && str_contains($html, 'name="click_ip" value="'.$ipId.'"') && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'">Perbarui'), 'Filter dan Perbarui riwayat harus mempertahankan tautan dan IP');
-check_ip_view(str_contains($html, '<div class="ip-context-identity">') && str_contains($html, '<span class="ip-context-icon" aria-hidden="true"><svg') && str_contains($html, 'RIWAYAT UNTUK IP') && str_contains($html, '<strong class="ip-context-name">192.0.2.1</strong>') && str_contains($html, 'Tautan: &lt;script&gt;alert(1)&lt;/script&gt;'), 'Ikon dekoratif dan informasi riwayat IP harus tampil bersama');
+check_ip_view(str_contains($html, '<div class="ip-context-identity">') && str_contains($html, '<span class="ip-context-icon" aria-hidden="true"><span class="platform-icon icon-shopee" aria-hidden="true"><img src="assets/images/icons/shopee.svg"') && str_contains($html, 'RIWAYAT UNTUK IP') && str_contains($html, '<strong class="ip-context-name">192.0.2.1</strong>') && str_contains($html, 'Tautan: &lt;script&gt;alert(1)&lt;/script&gt;'), 'Ikon dekoratif dan informasi riwayat IP harus tampil bersama');
 check_ip_view(str_contains($html, 'Total klik IP') && str_contains($html, '<strong>2</strong>') && str_contains($html, '01 Jan 2026 07:00:00') && str_contains($html, '01 Jan 2026 07:01:00'), 'Riwayat klik IP tidak lengkap');
 check_ip_view(str_contains($html, '<th>Jenis Perangkat</th><th>Waktu klik (WIB)</th><th>Negara</th><th>Alamat</th>'), 'Kolom riwayat tidak lengkap atau urutannya salah');
 check_ip_view(str_contains($html, '<td>Mobile</td>') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, '&lt;script&gt;device&lt;/script&gt;') && !str_contains($html, '<script>device</script>'), 'Perangkat dan negara harus di-escape');
 check_ip_view(str_contains($html, 'https://www.google.com/maps/search/?api=1&amp;query=-6.2000000%2C106.8000000') && str_contains($html, 'rel="noopener noreferrer"'), 'Tautan Maps untuk event berkoordinat tidak valid');
 check_ip_view(substr_count($html, 'Lihat di Google Maps ↗') === 1 && str_contains($html, '<td>—</td>'), 'Koordinat tidak valid harus menghasilkan tanda —');
 check_ip_view(str_contains($html, 'Daftar tautan') && str_contains($html, 'Daftar IP') && str_contains($html, 'click_link='.$linkId) && str_contains($html, 'aria-current="step"'), 'Navigasi kembali harus ada');
+// Ikon riwayat menggunakan metadata yang sama dengan daftar tautan, termasuk upload dan fallback.
+$originalSelectedLink = $selectedLink;
+foreach (['tokopedia' => 'assets/images/icons/tokopedia.svg', 'uploads/example.png' => '?api=icon&amp;file=uploads%2Fexample.png', 'icon-tidak-valid' => 'assets/images/icons/link.svg'] as $iconName => $iconPath) {
+    $selectedLink['icon'] = $iconName;
+    ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $iconHtml = ob_get_clean();
+    $start = strpos($iconHtml, '<span class="ip-context-icon"');
+    $end = strpos($iconHtml, '<div class="ip-context-copy">', $start);
+    check_ip_view($start !== false && $end !== false && str_contains(substr($iconHtml, $start, $end - $start), $iconPath), 'Ikon riwayat tidak sesuai metadata tautan atau fallback');
+}
+$selectedLink = $originalSelectedLink;
+
 $selection = dashboard_click_selection($clicksByLink, $linkId, str_repeat('f', 64));
 $selectedLink = $selection['link']; $selectedIp = $selection['ip']; $selectionNotice = $selection['notice'];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
