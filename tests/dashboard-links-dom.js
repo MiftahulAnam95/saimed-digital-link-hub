@@ -159,7 +159,7 @@ async function main() {
     assert.equal(style('.links-table td')[property], style('.activity-table td')[property], `Baris harus sama: ${property}`);
   }
   const expected = {
-    '.link-status.is-active': 'rgb(255, 0, 0)',
+    '.link-status.is-active': 'rgb(79, 157, 78)',
     '.link-status.is-inactive': 'rgb(82, 101, 116)',
     '.button.edit-link-trigger': 'rgb(37, 99, 235)',
     '.button.danger': 'rgb(225, 29, 72)',
