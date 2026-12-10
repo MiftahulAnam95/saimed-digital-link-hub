@@ -61,6 +61,8 @@ Opsional: foto memakai `photo_profile.nama_file` dari database pengguna SSO (ter
 
 ### Negara pengunjung (GeoIP lokal)
 
+Jika pembacaan analytics gagal, Ringkasan, Aktivitas, dan Log Aktivitas menampilkan peringatan tanpa menyajikan angka, grafik, tabel kosong, atau data parsial sebagai hasil yang valid. Setelah koneksi pulih, gunakan Perbarui. Kelola Tautan tetap ditampilkan; ekspor analytics menolak permintaan saat terjadi kesalahan.
+
 Jenis aktivitas ditampilkan dan diekspor dalam bahasa Indonesia: `view` sebagai Kunjungan halaman, `link_click` sebagai Klik tautan, `social_click` sebagai Klik media sosial, `link_action` sebagai Tindakan tautan, dan data lama `location_shared` sebagai Berbagi lokasi. Kode yang tidak dikenal tetap ditampilkan apa adanya; data yang tersimpan tidak diubah.
 
 Pada tab Aktivitas, pilihan tautan dan IP tetap dipertahankan saat mengganti periode atau menekan Perbarui selama pilihan tersebut tersedia. Jika IP tidak memiliki klik pada periode baru, halaman kembali ke daftar IP; jika tautan tidak tersedia, halaman kembali ke daftar tautan dan menampilkan pemberitahuan.

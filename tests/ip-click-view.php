@@ -116,4 +116,27 @@ check_ip_view(str_contains($html, 'Aktivitas 50') && str_contains($html, 'Aktivi
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30') && str_contains($html, 'name="tab" value="activity-log"') && str_contains($html, '30 hari terakhir'), 'Pilihan periode dan tab log harus tetap');
 check_ip_view(str_contains($html, 'tab=activity-log&amp;days=30&amp;export=csv') && !str_contains($html, 'maksimal 50 aktivitas terbaru'), 'Ekspor log harus mempertahankan tab dan periode tanpa batas 50 event');
 check_ip_view(str_contains($html, 'dataTables.dataTables.min.css') && str_contains($html, 'assets/js/dashboard-activity.js') && str_contains($html, 'dataTables.min.js'), 'Aset DataTables tab log tidak lengkap');
+// Gagal membaca analytics tidak boleh terlihat sebagai data kosong atau data parsial.
+foreach ([[], [['id' => 99, 'event_type' => 'link_click', 'target_label' => 'EVENT PARSIAL', 'device' => 'Mobile', 'ip_address' => '192.0.2.1', 'created_at' => '2026-01-01 00:00:00']]] as $failedEvents) {
+    $events = $failedEvents; $dbError = true; $views = 42; $clicks = 17;
+    foreach (['overview', 'activity', 'activity-log'] as $errorTab) {
+        $tab = $errorTab;
+        ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $errorHtml = ob_get_clean();
+        check_ip_view(str_contains($errorHtml, 'Data analytics tidak dapat dimuat') && str_contains($errorHtml, 'role="alert"') && str_contains($errorHtml, '>Perbarui</a>'), 'Kesalahan analytics dan tombol Perbarui harus tampil');
+        check_ip_view(!str_contains($errorHtml, 'Belum ada aktivitas') && !str_contains($errorHtml, 'EVENT PARSIAL'), 'Data kosong atau parsial tidak boleh disajikan saat gagal');
+        if ($errorTab === 'overview') check_ip_view(!str_contains($errorHtml, 'class="kpis"') && !str_contains($errorHtml, 'chart-panel') && !str_contains($errorHtml, 'performance-panel'), 'Ringkasan tidak boleh menampilkan angka dan grafik saat gagal');
+        if ($errorTab === 'activity') check_ip_view(!str_contains($errorHtml, 'id="ip-click-table"') && !str_contains($errorHtml, 'Belum ada tautan untuk ditampilkan'), 'Analisis klik tidak boleh terlihat kosong saat gagal');
+        if ($errorTab === 'activity-log') check_ip_view(!str_contains($errorHtml, 'id="activity-table"'), 'Tabel log tidak boleh tampil saat gagal');
+    }
+}
+$dbError = false; $events = []; $views = 0; $clicks = 0;
+foreach (['overview', 'activity-log'] as $emptyTab) {
+    $tab = $emptyTab;
+    ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $emptyHtml = ob_get_clean();
+    check_ip_view(str_contains($emptyHtml, 'Belum ada aktivitas.') && !str_contains($emptyHtml, 'Data analytics tidak dapat dimuat'), 'Data yang benar-benar kosong tetap harus ditampilkan sebagai kosong');
+}
+require_once __DIR__.'/../app/Support/link-order.php';
+$tab = 'links'; $dbError = true; $allLinks = [];
+ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $linksHtml = ob_get_clean();
+check_ip_view(str_contains($linksHtml, 'Data analytics tidak dapat dimuat') && str_contains($linksHtml, 'id="links-table"') && str_contains($linksHtml, 'Tambah Tautan'), 'Kelola Tautan harus tetap tersedia saat analytics gagal');
 echo "Tes tampilan bertingkat klik tautan dan IP berhasil.\n";
