@@ -481,7 +481,10 @@ $metricIcons = [
                     <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
                 <?php elseif ($selectedLink && $selectedIp): ?>
                     <div class="ip-context-card">
-                        <div class="ip-context-copy"><span class="ip-context-label">RIWAYAT UNTUK IP</span><strong class="ip-context-name"><?= h($selectedIp['ip']) ?></strong><span class="ip-context-subtitle">Tautan: <?= h($selectedLink['label']) ?></span></div>
+                        <div class="ip-context-identity">
+                            <span class="ip-context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+                            <div class="ip-context-copy"><span class="ip-context-label">RIWAYAT UNTUK IP</span><strong class="ip-context-name"><?= h($selectedIp['ip']) ?></strong><span class="ip-context-subtitle">Tautan: <?= h($selectedLink['label']) ?></span></div>
+                        </div>
                         <div class="ip-context-total"><span>Total klik IP</span><strong><?= (int) $selectedIp['total'] ?></strong><span>pada periode ini</span></div>
                     </div>
                     <h3 class="ip-table-title">Riwayat klik <span>Waktu Indonesia Barat</span></h3>
