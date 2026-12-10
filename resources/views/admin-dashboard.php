@@ -153,6 +153,8 @@ $metricIcons = [
                     <form method="get" class="period-form">
                         <input type="hidden" name="page" value="admin">
                         <input type="hidden" name="tab" value="<?= h($tab) ?>">
+                        <?php if (isset($exportParams['click_link'])): ?><input type="hidden" name="click_link" value="<?= h($exportParams['click_link']) ?>"><?php endif; ?>
+                        <?php if (isset($exportParams['click_ip'])): ?><input type="hidden" name="click_ip" value="<?= h($exportParams['click_ip']) ?>"><?php endif; ?>
                         <label for="dashboard-period">Periode data</label>
                         <select id="dashboard-period" name="days" onchange="this.form.submit()">
                             <?php foreach (['7', '14', '30', '90', 'all'] as $period): ?>
@@ -164,7 +166,7 @@ $metricIcons = [
                         <noscript><button class="button" type="submit">Terapkan</button></noscript>
                     </form>
                     <div class="report-actions">
-                        <a class="button" href="?page=admin&amp;tab=<?= h($tab) ?>&amp;days=<?= h($days) ?>">Perbarui</a>
+                        <a class="button" href="<?= h('?' . http_build_query($exportParams, '', '&', PHP_QUERY_RFC3986)) ?>">Perbarui</a>
                         <a class="button" href="<?= h($exportUrl('csv')) ?>">Ekspor CSV</a>
                         <a class="button primary" href="<?= h($exportUrl('xlsx')) ?>" title="Lebar kolom sudah diatur untuk Excel">Ekspor Excel</a>
                     </div>
@@ -474,6 +476,7 @@ $metricIcons = [
                         <li class="<?= $selectedIp ? 'is-current' : '' ?>"><span class="ip-step-content" <?= $selectedIp ? 'aria-current="step"' : '' ?>><span class="ip-step-number">3</span><span>Riwayat klik</span></span></li>
                     </ol>
                 </nav>
+                <?php if (!$dbError && !empty($selectionNotice)): ?><p class="ip-click-note" role="status"><?= h($selectionNotice) ?></p><?php endif; ?>
                 <?php if ($dbError): ?>
                     <p class="ip-click-note" role="status">Data belum dapat dimuat. Periksa koneksi database.</p>
                 <?php elseif ($selectedLink && $selectedIp): ?>

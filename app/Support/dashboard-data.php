@@ -102,6 +102,19 @@ function dashboard_clicks_by_link(array $events, array $links, array $socialUrls
     return $groups;
 }
 
+/** Resolve only validated identifiers against the current period; explain unavailable selections. */
+function dashboard_click_selection(array $groups, mixed $linkId, mixed $ipId): array
+{
+    $validLink = is_string($linkId) && preg_match('/^[a-f0-9]{64}$/D', $linkId) === 1;
+    $validIp = is_string($ipId) && preg_match('/^[a-f0-9]{64}$/D', $ipId) === 1;
+    $link = $validLink ? ($groups[$linkId] ?? null) : null;
+    $ip = $link && $validIp ? ($link['ips'][$ipId] ?? null) : null;
+    $notice = null;
+    if ($validLink && !$link) $notice = 'Tautan yang dipilih tidak tersedia pada periode ini. Menampilkan daftar tautan.';
+    elseif ($link && $validIp && !$ip) $notice = 'IP yang dipilih tidak memiliki klik pada periode ini. Menampilkan daftar IP untuk tautan tersebut.';
+    return ['link' => $link, 'ip' => $ip, 'notice' => $notice];
+}
+
 /** Lindungi nilai dari eksekusi formula saat CSV dibuka di spreadsheet. */
 function dashboard_csv_cell($value): string
 {
