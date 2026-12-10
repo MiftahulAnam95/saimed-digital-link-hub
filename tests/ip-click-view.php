@@ -42,10 +42,20 @@ check_ip_view(str_contains($html, 'ip-steps') && str_contains($html, 'aria-curre
 $selectedLink = $clicksByLink[$linkId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, '192.0.2.1') && str_contains($html, 'Detail IP') && str_contains($html, '1 klik tanpa IP valid'), 'Daftar IP atau peringatan tidak tampil');
-check_ip_view(str_contains($html, 'ip-context-card') && !str_contains($html, 'ip-context-icon') && str_contains($html, 'aria-label="Detail IP 192.0.2.1"') && str_contains($html, 'data-order="2"'), 'Konteks daftar IP atau aksesibilitas salah');
+check_ip_view(str_contains($html, '<span class="ip-context-icon" aria-hidden="true"><span class="platform-icon icon-shopee" aria-hidden="true"><img src="assets/images/icons/shopee.svg"') && str_contains($html, 'TAUTAN DIPILIH') && str_contains($html, 'aria-label="Detail IP 192.0.2.1"') && str_contains($html, 'data-order="2"'), 'Ikon atau konteks daftar IP salah');
 check_ip_view(str_contains($html, 'click_ip='.$ipId) && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7#ip-click-title"'), 'Navigasi detail IP atau kembali ke tautan tidak tampil');
 check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;export=csv'), 'Ekspor daftar IP harus mempertahankan tautan yang dipilih');
 check_ip_view(str_contains($html, 'name="click_link" value="'.$linkId.'"') && !str_contains($html, 'name="click_ip"') && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7&amp;click_link='.$linkId.'">Perbarui'), 'Filter dan Perbarui daftar IP harus mempertahankan tautan');
+$originalSelectedLink = $selectedLink;
+foreach (['tokopedia' => 'assets/images/icons/tokopedia.svg', 'uploads/example.png' => '?api=icon&amp;file=uploads%2Fexample.png', 'icon-tidak-valid' => 'assets/images/icons/link.svg'] as $iconName => $iconPath) {
+    $selectedLink['icon'] = $iconName;
+    ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $iconHtml = ob_get_clean();
+    $start = strpos($iconHtml, '<span class="ip-context-icon"');
+    $end = strpos($iconHtml, '<div class="ip-context-copy">', $start);
+    check_ip_view($start !== false && $end !== false && str_contains(substr($iconHtml, $start, $end - $start), $iconPath), 'Ikon daftar IP tidak sesuai tautan atau fallback');
+}
+$selectedLink = $originalSelectedLink;
+
 $selectedIp = $selectedLink['ips'][$ipId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'&amp;export=xlsx'), 'Ekspor riwayat harus mempertahankan tautan dan IP');
@@ -82,7 +92,7 @@ ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = o
 check_ip_view(str_contains($html, 'Waktu tidak tersedia') && substr_count($html, '<td>—</td>') >= 3 && !str_contains($html, 'Lihat di Google Maps ↗'), 'Perangkat, negara dan lokasi yang tidak tersedia harus tampil sebagai tanda —');
 $selectedLink = $clicksByLink[hash('sha256', json_encode(['social_click', 'instagram', null]))]; $selectedIp = null;
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
-check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP untuk tautan ini'), 'Tampilan tautan kosong salah');
+check_ip_view(str_contains($html, 'Belum ada klik dengan alamat IP untuk tautan ini') && str_contains($html, 'icon-instagram'), 'Tampilan tautan kosong atau ikonnya salah');
 $tab = 'activity-log'; $days = '30'; $periodLabel = '30 hari terakhir';
 $events = [];
 for ($i = 1; $i <= 51; $i++) {
