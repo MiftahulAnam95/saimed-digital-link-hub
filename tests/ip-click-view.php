@@ -42,7 +42,7 @@ check_ip_view(str_contains($html, 'ip-steps') && str_contains($html, 'aria-curre
 $selectedLink = $clicksByLink[$linkId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, '192.0.2.1') && str_contains($html, 'Detail IP') && str_contains($html, '1 klik tanpa IP valid'), 'Daftar IP atau peringatan tidak tampil');
-check_ip_view(str_contains($html, 'ip-context-card') && str_contains($html, 'aria-label="Detail IP 192.0.2.1"') && str_contains($html, 'data-order="2"'), 'Konteks IP atau aksesibilitas salah');
+check_ip_view(str_contains($html, 'ip-context-card') && !str_contains($html, 'ip-context-icon') && str_contains($html, 'aria-label="Detail IP 192.0.2.1"') && str_contains($html, 'data-order="2"'), 'Konteks daftar IP atau aksesibilitas salah');
 check_ip_view(str_contains($html, 'click_ip='.$ipId) && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7#ip-click-title"'), 'Navigasi detail IP atau kembali ke tautan tidak tampil');
 check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;export=csv'), 'Ekspor daftar IP harus mempertahankan tautan yang dipilih');
 check_ip_view(str_contains($html, 'name="click_link" value="'.$linkId.'"') && !str_contains($html, 'name="click_ip"') && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7&amp;click_link='.$linkId.'">Perbarui'), 'Filter dan Perbarui daftar IP harus mempertahankan tautan');
@@ -50,6 +50,7 @@ $selectedIp = $selectedLink['ips'][$ipId];
 ob_start(); require __DIR__.'/../resources/views/admin-dashboard.php'; $html = ob_get_clean();
 check_ip_view(str_contains($html, 'tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'&amp;export=xlsx'), 'Ekspor riwayat harus mempertahankan tautan dan IP');
 check_ip_view(str_contains($html, 'name="click_link" value="'.$linkId.'"') && str_contains($html, 'name="click_ip" value="'.$ipId.'"') && str_contains($html, 'href="?page=admin&amp;tab=activity&amp;days=7&amp;click_link='.$linkId.'&amp;click_ip='.$ipId.'">Perbarui'), 'Filter dan Perbarui riwayat harus mempertahankan tautan dan IP');
+check_ip_view(str_contains($html, '<div class="ip-context-identity">') && str_contains($html, '<span class="ip-context-icon" aria-hidden="true"><svg') && str_contains($html, 'RIWAYAT UNTUK IP') && str_contains($html, '<strong class="ip-context-name">192.0.2.1</strong>') && str_contains($html, 'Tautan: &lt;script&gt;alert(1)&lt;/script&gt;'), 'Ikon dekoratif dan informasi riwayat IP harus tampil bersama');
 check_ip_view(str_contains($html, 'Total klik IP') && str_contains($html, '<strong>2</strong>') && str_contains($html, '01 Jan 2026 07:00:00') && str_contains($html, '01 Jan 2026 07:01:00'), 'Riwayat klik IP tidak lengkap');
 check_ip_view(str_contains($html, '<th>Jenis Perangkat</th><th>Waktu klik (WIB)</th><th>Negara</th><th>Alamat</th>'), 'Kolom riwayat tidak lengkap atau urutannya salah');
 check_ip_view(str_contains($html, '<td>Mobile</td>') && str_contains($html, 'Negara &amp; Uji') && str_contains($html, '&lt;script&gt;device&lt;/script&gt;') && !str_contains($html, '<script>device</script>'), 'Perangkat dan negara harus di-escape');

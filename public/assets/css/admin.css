@@ -721,6 +721,9 @@
 .dashboard .ip-steps .is-current .ip-step-number { border-color: #198bd1; background: #198bd1; color: #fff; }
 .dashboard .ip-steps .is-complete .ip-step-number { border-color: #cbe6f5; background: #eff8fd; color: #1685c4; }
 .dashboard .ip-context-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 24px; padding: 20px 22px; border: 1px solid #e3edf3; border-radius: 12px; background: #f8fbfd; }
+.dashboard .ip-context-identity { display: flex; flex: 1 1 auto; align-items: center; gap: 14px; min-width: 0; }
+.dashboard .ip-context-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: #eaf5fc; color: #1986c8; }
+.dashboard .ip-context-icon svg { width: 22px; height: 22px; }
 .dashboard .ip-context-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .dashboard .ip-context-label { color: #7892a1; font-size: 10px; font-weight: 800; letter-spacing: .07em; }
 .dashboard .ip-context-name { color: #1d4052; font-size: 16px; line-height: 1.35; }
@@ -762,6 +765,9 @@
   .dashboard .ip-steps ol { gap: 0 16px; }
   .dashboard .ip-steps a, .dashboard .ip-steps .ip-step-content { font-size: 11px; }
   .dashboard .ip-context-card { padding: 16px; gap: 12px; }
+  .dashboard .ip-context-identity { gap: 10px; }
+  .dashboard .ip-context-icon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 9px; }
+  .dashboard .ip-context-icon svg { width: 19px; height: 19px; }
   .dashboard .ip-context-total { padding-left: 12px; }
   .dashboard .ip-context-total strong { font-size: 21px; }
   .dashboard .ip-table-title { flex-direction: column; align-items: flex-start; gap: 5px; }
